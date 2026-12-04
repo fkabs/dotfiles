@@ -143,7 +143,7 @@ and `debugpy` come from `uv tool install`, and `dap-python.lua` hardcodes
 | Settings | `settings.json` | `agent/settings.json`, `agent/mcp.json`, `agent/models.json`, `agent/keybindings.json` | `opencode.json` (plugins, provider, mcp), `cli.json` (theme) |
 | Global instructions | `CLAUDE.md` | `agent/AGENTS.md` | `AGENTS.md` (+ rules inlined) |
 | Rules | `rules/` | `rules/` | inlined in `AGENTS.md` |
-| Skills | `skills/` | `agent/skills/` | reads `~/.claude/skills`; tracked: `anatomy`, `diagram-design`, `hc`, `herdr-app`, `security-audit` |
+| Skills | `skills/` | `agent/skills/` | reads `~/.claude/skills`; tracked: `agent-browser`, `anatomy`, `diagram-design`, `hc`, `herdr-app`, `security-audit` |
 | Hooks / extensions | none tracked; plugins via `enabledPlugins` in `settings.json` | `agent/extensions/` (TypeScript) | plugins via `plugins` in `opencode.json` |
 | Agents | — | `agent/agents/` | `agents/` |
 | Themes | `themes/` | `agent/themes/` | `themes/` |
@@ -171,6 +171,10 @@ Kept in sync by hand, no automation:
 - `herdr-app` (the app's window, layouts, keys and mods): same shape as `hc`, built from `herdr-app --skill`;
   identical copies in all three, refreshed the same way. The app also writes a longer guide to
   `~/.config/herdr-app/AGENTS.md` on every start, which the skill tells an agent to read first.
+- `agent-browser` ([vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser)):
+  identical copies in all three of the stub the CLI ships (`$(agent-browser skills path agent-browser)/SKILL.md`).
+  It only points the agent at `agent-browser skills get core`, which serves the installed
+  version's guide, so it doesn't go stale; refresh by copying it again if upstream changes it.
 - `anatomy` ([wheresryan22/anatomy](https://github.com/wheresryan22/anatomy), repo root
   is the skill): identical copies in all three. Trimmed to 2 MB: no `.github`, `tests`,
   `evals`, community docs, README, nor the built `examples/*.html`/`*.pdf` (25 MB,

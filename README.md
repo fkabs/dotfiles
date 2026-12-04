@@ -107,6 +107,8 @@ Only used on demand, or genuinely macOS-only regardless of what's installed:
   mergetool), VS Code (`vscode`, needs `code` on `PATH`),
   [`difftastic`](https://github.com/Wilfred/difftastic) (`difft`), `exiftool`
 - [`lazygit`](https://github.com/jesseduffield/lazygit): opened from Herdr's Changes panel
+- [`agent-browser`](https://github.com/vercel-labs/agent-browser): browser automation for
+  the coding agents (the `agent-browser` skill in all three)
 - [`btop`](https://github.com/aristocratos/btop): **1.4.7+** config format (GPU keys)
 - [Ghostscript](https://www.ghostscript.com/) (`gs`): used by the `cpdf` zsh function
 - `docker`: completions, the `dockervol` function and two aliases
