@@ -12,11 +12,14 @@
   "layouts": {
     "home": {
       "pane_gaps": "4",
-      "space_marks": "color"
+      "space_marks": "color",
+      "sidebar_button": "rail",
+      "helpers": "show"
     },
     "main": {
+      "pane_gaps": "4",
       "space_marks": "color",
-      "pane_gaps": "off",
+      "sidebar_button": "rail",
       "helpers": "show"
     }
   }
