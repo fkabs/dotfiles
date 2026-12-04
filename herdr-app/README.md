@@ -11,11 +11,11 @@ Stow does not link this file: a `README.*` at a package root is on its ignore li
 | Path (under `.config/herdr-app/`) | What |
 |---|---|
 | `keys.json` | app defaults plus `ctrl-space` → the `tmux-prefix` mod |
-| `settings.json` | font, theme, telemetry off |
+| `settings.json` | font, theme, telemetry off, the `home` layout's options (`layouts.home`) |
 | `themes/rose-pine-moon.json` | theme |
 | `layouts/home.json` | the only layout |
 | `mods/tmux-prefix/` | prefix-key mod (from Herdr's examples, changed) |
-| `mods/auto-title-tabs/`, `mods/auto-title-spaces/`, `mods/home-files/`, `mods/home-changes/` | my own mods (each `main.js`, `mod.json`) |
+| `mods/auto-title-tabs/`, `mods/auto-title-spaces/`, `mods/home-files/`, `mods/home-changes/`, `mods/home-chrome/`, `mods/home-agents/` | my own mods (each `main.js`, `mod.json`) |
 
 ## New machine
 
@@ -30,7 +30,8 @@ are app state).
 
 - **Reload:** the app doesn't notice edits made through a stow symlink. After changing a
   stowed mod, `touch -h ~/.config/herdr-app/mods/<mod>/main.js`, else it keeps running the
-  old code while `herdr-app check` passes on the new. (Layout edits are noticed.)
+  old code while `herdr-app check` passes on the new. Same for `settings.json` (`touch -h
+  ~/.config/herdr-app/settings.json`). (Layout edits are noticed.)
 - **Check:** `herdr-app status` and `herdr-app check`. Run `check` on the linked
   `~/.config/herdr-app/mods/...` copy: on the repo path it writes `gpui-kit.d.ts` and
   `jsconfig.json` into the repo.
@@ -42,8 +43,8 @@ are app state).
 - `shared()` returns read-only objects: copy before mutating.
 - In zsh write `${VAR}` before a `:` in test commands (`$P:P` is a path modifier).
 - A new tracked file needs `just restow herdr-app`.
-- The four mods of my own are modified copies of Herdr's shipped `tabs`, `spaces`, `files`
-  and `changes` mods (Apache-2.0); each file's header says so.
+- The six mods of my own are modified copies of Herdr's shipped `tabs`, `spaces`, `files`,
+  `changes`, `workspace-chrome` and `agents` mods (Apache-2.0); each file's header says so.
 
 ## Keys and the `tmux-prefix` mod
 
@@ -65,15 +66,31 @@ live.
 
 ## The `home` layout
 
-`main` cloned (`herdr-app do layout.clone`), with `"mod": "tabs"`, `"mod": "spaces"`,
-`"mod": "files"` and `"mod": "changes"` swapped for my four mods (the block ids stay
-`files`/`changes`: the tab bar's panel buttons use them). It stops following Herdr's
-updates to `main`; `ctrl-shift-l` switches back.
+An older `main` cloned (`herdr-app do layout.clone`), with `"mod": "tabs"`, `"mod": "spaces"`,
+`"mod": "files"`, `"mod": "changes"`, `"mod": "workspace-chrome"` and `"mod": "agents"`
+swapped for my six mods (the block ids stay `files`/`changes`: the tab bar's panel buttons
+use them). It stops following Herdr's updates to `main` (since rebuilt on `sheet-side`/
+`sheet-tabs`); `ctrl-shift-l` switches back.
 
-The agents slot uses the third-party `"auto-agents"` (agent rows show the tab name only),
-and the bottom bar is a row, `status-row`: `workspace-status` (weight 1) and the
+The bottom bar is a row, `status-row`: `workspace-status` (weight 1) and the
 third-party `usage-limits` (weight 2.2; Claude Code/Codex limits and OpenCode/Pi tokens,
 more on hover).
+
+### Options (Settings > Look)
+
+The layout declares the same four options as Herdr's `main` (`options` in `home.json`);
+the values live in `settings.json` under `layouts.home` (now: pane gaps 4, space marks
+color). Each works through a different part:
+
+- **Pane gaps** (off/4/8/12): `set` patches on `main` (`content.pane.gap`) and, for 4/8/12,
+  `work-body` (`gap`, between the panes and the side panel). Off is flush square panes (gap 1
+  on a `border` background) and leaves the panel gap at 8. Never add `hidden`/`size` of
+  `sidebar` or `panel` to a patch: a field an option sets blocks show/hide/resize.
+- **Space marks** (color/letter): `auto-title-spaces` (a dot in the theme color, or the
+  square with the first letter in the strong colors).
+- **Sidebar button** (rail/hide): `home-chrome` (the button) and `auto-title-tabs` (the
+  restore button while hidden, and applying a change of the option).
+- **Helpers** (show/folded): `home-agents`.
 
 ## My mods
 
@@ -82,9 +99,12 @@ more on hover).
 A tab is named after what runs in it: the first pane with a useful terminal title (a
 coding agent's conversation title), else a program's name, else a shell's folder. A name
 typed by hand stays until cleared. Spaces keep their own names. Names are 280px wide.
+While the sidebar is hidden (option "Sidebar button" on Hide) it shows a restore button.
 
 ### `auto-title-spaces`: the spaces sidebar
 
+- A space's mark follows the layout's "Space marks" option: a dot in its theme color, or a
+  square with its first letter (the strong colors in `MARK`).
 - A git space always shows its branch in grey after its name, with a branch icon (the
   shipped one hides `main`/`master`). The name shortens before the branch does.
 - Icons are one Codicons set (outline): open `U+EAF7` / closed `U+EA83` folder, new group
@@ -110,6 +130,26 @@ typed by hand stays until cleared. Spaces keep their own names. Names are 280px 
   new machine starts with no groups; `members` per group are space ids).
 - Scriptable and testable with
   `herdr-app do 'auto-title-spaces.group.<new:NAME | rename:ID:NAME | color:ID:ansiN\|#hex | delete:ID | fold:ID | assign:SPACE:ID\|none | newspace:ID | open:space:ID\|group:ID\|name:new>'`.
+
+### `home-chrome`: the sidebar's top and footer
+
+The shipped `workspace-chrome` (its icons are still the shipped mod's), with the sidebar
+button following the layout's "Sidebar button" option: fold to the rail, or hide the
+sidebar. While hidden, `auto-title-tabs` shows a restore button at the left of the tab bar
+(`cmd-b` works too). Switching the option to Hide while on the rail hides the sidebar at its
+full width; switching to rail while hidden shows the rail.
+
+### `home-agents`: the agents list
+
+The shipped `agents` with three changes:
+
+- A row reads as its tab alone (a tab someone named or the agent's own title, the program
+  for an automatic tab number), in every view: no space name, no machine tag. (What the
+  third-party `auto-agents` did before, written anew on the current shipped mod.)
+- A done agent you look at turns idle, but keeps Done's place until you leave it.
+- An agent's helpers start shown or folded as the layout's "Helpers" option says. A fold
+  you click is kept per agent (`localStorage` `helpers.folded`), and a helper that is
+  blocked always shows.
 
 ### `home-files`: the Files panel
 
@@ -154,17 +194,14 @@ stowed: copy each mod's folder into `~/.config/herdr-app/mods/<name>` (copy, don
 symlink), then `herdr-app check ~/.config/herdr-app/mods/<name>`. A running window only
 picks up a re-copied mod after switching layouts away and back.
 
-- [`auto-agents`](https://github.com/benjaminsicard/herdr-mods/tree/main/universal-auto-tabs)
-  (`mods/auto-agents`): the agents list of the `home` layout, rows show the tab name only
 - [`usage-limits`](https://github.com/nozikov/herdr-usage-limits) (`mods/usage-limits`): Claude
   Code and Codex limits in the status bar of the `home` layout
 - [`git-good`](https://github.com/CodeyPacker/herdr-mods/tree/main/git-good)
   (`mods/git-good`): git dialog (changed files with diff, staging by file or hunk, commit,
   pull, push, stash, switching and creating branches), on Ctrl+Space `g`
 
-Without `auto-agents` or `usage-limits`, set its slot in `layouts/home.json` back:
-`"agents"` for the agents list, the plain `status` block (`"size": {"px": 28}`) for the
-bottom row.
+Without `usage-limits`, set its slot in `layouts/home.json` back to the plain `status`
+block (`"size": {"px": 28}`) for the bottom row.
 
 When adding one, read its code first (mods run programs and reach the network unchecked)
 and add it to this list.

@@ -1,9 +1,10 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings, home } from "herdr";
+import { spaces, panes, run, openOverlay, theme, window, shared, setShared, layout, settings, home, layoutOptions } from "herdr";
 
 // Modified from Herdr's shipped `tabs` mod (Apache-2.0, github.com/herdrdev/herdr-app):
-// tabs name themselves, and names may run to 280px (native: 170px).
+// tabs name themselves, names may run to 280px (native: 170px), and a hidden sidebar gets a
+// restore button (the layout option "Sidebar button" on Hide, see home-chrome).
 //
 // Auto title: a tab is called after what runs in it. Per tab the first pane with
 // something to say wins: a program's own title (a coding agent's conversation title),
@@ -116,6 +117,25 @@ export default class Tabs extends View {
     localStorage.setItem("panels", JSON.stringify(this.panels));
   }
 
+  // The layout's "Sidebar button" option, applied when it changes (the sidebar's own button,
+  // in home-chrome, can't do this: it isn't drawn while the sidebar is hidden). To Hide while
+  // on the rail: hidden at its full width. To rail while hidden: shown as the rail. A sidebar
+  // hidden by cmd-b or dragged narrow by hand is left alone.
+  syncSidebar(sidebar) {
+    const previous = this.sidebarMode;
+    const mode = this.sidebarMode = layoutOptions().sidebar_button === "hide" ? "hide" : "rail";
+    if (!sidebar || previous === undefined || previous === mode) return;
+    const width = sidebar.size?.px ?? 268;
+    if (mode === "hide" && !sidebar.hidden && width < 160) {
+      run("layout.hide", { id: "sidebar" });
+      run("layout.resize", { id: "sidebar", px: shared("sidebar.width") ?? 268 });
+    } else if (mode === "rail" && sidebar.hidden) {
+      if (width >= 160) setShared("sidebar.width", width);
+      run("layout.resize", { id: "sidebar", px: window()?.platform === "macos" ? 76 : 44 });
+      run("layout.show", { id: "sidebar" });
+    }
+  }
+
   render() {
     const t = theme();
     const space = spaces().find(p => p.active);
@@ -143,6 +163,7 @@ export default class Tabs extends View {
         .when(c.active, el => el.child(div().id(`close-${c.id}`).text_color(t.dim).on_mouse_down("left", stop).on_click((_e, cx) => { cx.stop_propagation(); run("tab.close", { id: c.id }); }).child(svg("mods/pane/close.svg").size(12))));
     };
     const root = layout(), sidebar = find(root, "sidebar"), w = window();
+    this.syncSidebar(sidebar);
     // Old saved rails and a dragged-narrow sidebar can be smaller than the window buttons.
     const lightsPadding = w?.platform === "macos" && w.titlebar === "none" && !w.fullscreen && root?.traffic_lights
       ? Math.max(10, (root.traffic_lights[0] + 64) / settings().zoom - (sidebar?.hidden ? 0 : sidebar?.size?.px ?? 0))
@@ -163,6 +184,7 @@ export default class Tabs extends View {
     return h_flex().size_full().min_w(0).px(10).pl(lightsPadding).gap(3).items_center().bg(t.chrome).border_b(1).border_color(t.border)
       .on_mouse_up("left", () => { this.pressed = null; })
       .on_scroll_wheel(e => { if (Math.abs(e.delta.y) >= 1) run(e.delta.y > 0 ? "tab.prev" : "tab.next"); })
+      .when(Boolean(sidebar?.hidden), el => el.child(button("restore-sidebar", svg("mods/workspace-chrome/sidebar.svg").size(15), () => run("layout.show", { id: "sidebar" }))))
       .child(h_flex().id("tab-scroll").flex_1().min_w(0).h_full().items_center().gap(3).overflow_x_scrollbar().children(shown.map(item)))
       .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
       .when(enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))

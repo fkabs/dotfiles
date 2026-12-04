@@ -123,11 +123,12 @@ and `debugpy` come from `uv tool install`, and `dap-python.lua` hardcodes
   `$XDG_CACHE_HOME/tmux/plugins`.
 - **herdr-app**: config for the Herdr desktop app (`~/.config/herdr-app`, `--no-folding`):
   `keys.json`, `settings.json`, the theme, the `home` layout, the `tmux-prefix` mod and
-  four mods of my own. **Read [herdr-app/README.md](herdr-app/README.md) before changing
+  six mods of my own. **Read [herdr-app/README.md](herdr-app/README.md) before changing
   anything in it**; it is not loaded automatically. It has what each mod does, the test
   commands, the third-party mods and the new-machine steps. The rules that bite most:
   - After editing a stowed mod, `touch -h ~/.config/herdr-app/mods/<mod>/main.js`: the app
-    doesn't notice edits made through a symlink and keeps running the old code.
+    doesn't notice edits made through a symlink and keeps running the old code. Same for
+    `settings.json` (`touch -h ~/.config/herdr-app/settings.json`).
   - Run `herdr-app check` on the linked `~/.config/herdr-app/mods/<mod>` copy, never on the
     repo path (there it writes `gpui-kit.d.ts` and `jsconfig.json` into the repo).
   - One `main.js` per mod, no relative imports (they can't be stow-linked). Third-party

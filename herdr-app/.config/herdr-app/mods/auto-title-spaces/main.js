@@ -11,7 +11,7 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, nextCommand, props, closeOverlay, settings } from "herdr";
+import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, nextCommand, props, closeOverlay, settings, layoutOptions } from "herdr";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -43,6 +43,9 @@ const FALLBACK = 60000;
 // What a stored color name looks like on an avatar (the same in every mod
 // that draws space avatars): one strong color per hue, light and dark alike.
 const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
+// The layout's "Space marks" option: a square with the first letter (strong colors), or a
+// small dot in the theme color (as Herdr's main layout draws them).
+const lettersOn = () => layoutOptions().space_marks === "letter";
 
 // ---- Groups ----------------------------------------------------------------
 // shared "space.groups": { groups: [{ id, name, folded, machine, color, members: [spaceId, ...] }] }.
@@ -563,7 +566,8 @@ export default class Spaces extends View {
     const fromIndex = this.pressed === null ? -1 : spaces().findIndex(s => s.id === this.pressed);
     const colors = shared("space.colors") ?? {};
     const color = colors[w.id] ?? "ansi6";
-    const fill = color.startsWith("#") ? color : (MARK[color] ?? t[color]);
+    const letters = lettersOn();
+    const fill = color.startsWith("#") ? color : ((letters ? MARK[color] : null) ?? t[color]);
     return v_flex()
       .relative()
       .id(`space-${w.id}`)
@@ -623,7 +627,8 @@ export default class Spaces extends View {
           .gap(9)
           .items_center()
           .when(Boolean(tree), el => el.pl(22).child(svg("mods/workspace-chrome/branch.svg").size(13).text_color(t.dim)))
-          .when(!tree, el => el.child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child([...w.name][0]?.toUpperCase() ?? "?")))
+          .when(!tree && !letters, el => el.child(h_flex().w(15).flex_none().items_center().justify_center().child(div().size(9).rounded(3).bg(fill))))
+          .when(!tree && letters, el => el.child(h_flex().size(18).flex_none().rounded(5).bg(fill).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child([...w.name][0]?.toUpperCase() ?? "?")))
           // The name gives way first: a far higher shrink weight than the branch text, with a spacer between.
           // It keeps ~56px (a few letters) so a narrow sidebar never reduces it to a bare ellipsis; only then does the
           // branch text shrink.

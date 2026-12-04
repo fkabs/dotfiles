@@ -8,5 +8,16 @@
   "theme": "rose-pine-moon",
   "font": "FiraCode Nerd Font Mono",
   "font_size": 14,
-  "telemetry": false
+  "telemetry": false,
+  "layouts": {
+    "home": {
+      "pane_gaps": "4",
+      "space_marks": "color"
+    },
+    "main": {
+      "space_marks": "color",
+      "pane_gaps": "off",
+      "helpers": "show"
+    }
+  }
 }
