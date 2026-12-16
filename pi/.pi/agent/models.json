@@ -2,12 +2,57 @@
   "providers": {
     "bifrost": {
       "modelOverrides": {
-        "vllm/GLM-5.3-Flash-NVFP4": { "contextWindow": 1048576, "maxTokens": 262144 },
-        "vllm/Mistral-Large-4-1T-A52B-NVFP4": { "contextWindow": 131072, "maxTokens": 32768 },
-        "vllm/Qwen3.8-Flash-Next-NVFP4": { "contextWindow": 262144, "maxTokens": 65536 },
-        "vllm/Qwen3.8-27B-FP8": { "contextWindow": 262144, "maxTokens": 65536 },
-        "vllm/Qwen3-Coder-Next-FP8": { "contextWindow": 262144, "maxTokens": 65536 },
-        "vllm/gemma-4-31B-it": { "contextWindow": 131072, "maxTokens": 32768 }
+        "vllm/GLM-5.3-Flash-NVFP4": {
+          "name": "GLM-5.3-Flash-NVFP4",
+          "contextWindow": 1048576,
+          "maxTokens": 32768,
+          "input": ["text", "image"],
+          "reasoning": true,
+          "thinkingLevelMap": { "off": null, "minimal": null, "low": "low", "medium": "medium", "high": "high" },
+          "compat": { "supportsReasoningEffort": true, "thinkingFormat": "openai" }
+        },
+        "vllm/Mistral-Large-4-1T-A52B-NVFP4": {
+          "name": "Mistral-Large-4-1T-A52B-NVFP4",
+          "contextWindow": 262144,
+          "maxTokens": 32768,
+          "input": ["text", "image"],
+          "reasoning": true,
+          "thinkingLevelMap": { "off": null, "minimal": null, "low": "low", "medium": "medium", "high": "high" },
+          "compat": { "supportsReasoningEffort": true, "thinkingFormat": "openai" }
+        },
+        "vllm/Qwen3.8-Flash-Next-NVFP4": {
+          "name": "Qwen3.8-Flash-Next-NVFP4",
+          "contextWindow": 262144,
+          "maxTokens": 32768,
+          "input": ["text", "image"],
+          "reasoning": true,
+          "thinkingLevelMap": { "off": "none", "minimal": null, "low": "low", "medium": "medium", "high": null },
+          "compat": { "supportsReasoningEffort": true, "thinkingFormat": "openai" }
+        },
+        "vllm/Qwen3.8-27B-FP8": {
+          "name": "Qwen3.8-27B-FP8",
+          "contextWindow": 262144,
+          "maxTokens": 32768,
+          "input": ["text", "image"],
+          "reasoning": true,
+          "thinkingLevelMap": { "off": "none", "minimal": null, "low": "low", "medium": "medium", "high": null },
+          "compat": { "supportsReasoningEffort": true, "thinkingFormat": "openai" }
+        },
+        "vllm/Qwen4-35B-A3B-FP8": {
+          "name": "Qwen4-35B-A3B-FP8",
+          "contextWindow": 1048576,
+          "maxTokens": 32768,
+          "input": ["text", "image"],
+          "reasoning": true,
+          "thinkingLevelMap": { "off": "none", "minimal": null, "low": "low", "medium": null, "high": "high" },
+          "compat": { "supportsReasoningEffort": true, "thinkingFormat": "openai" }
+        },
+        "vllm/gemma-4-31B-it": {
+          "name": "gemma-4-31B-it",
+          "contextWindow": 131072,
+          "maxTokens": 32768,
+          "input": ["text", "image"]
+        }
       }
     }
   }

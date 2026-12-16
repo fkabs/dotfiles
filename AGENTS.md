@@ -190,14 +190,22 @@ Kept in sync by hand, no automation:
   (different schema). Secrets come from `.zsh_secrets` via `{env:VAR}`; no OAuth needed.
 - Claude Code MCP servers (none at user scope now; context7 and github come from plugins)
   would live in untracked `~/.claude.json`, not tracked here.
-- USTP model limits live in four places, keep them in sync: `pi/.pi/agent/models.json`
+- USTP model settings live in four places, keep them in sync: `pi/.pi/agent/models.json`
   (`modelOverrides` for the `bifrost` provider), `pi/.pi/agent/extensions/ustp-openwebui.ts`,
-  and `limit` per model in the opencode `ustp-bifrost` and `ustp-openwebui` providers.
-  Neither Bifrost nor Open WebUI report limits, so without them pi falls back to 128k/8k. Values are the
-  served `max_model_len` (read from vLLM's rejection of an oversized `max_tokens`, not
-  the model cards: Gemma 4 and Mistral Large 4 serve 131072, the Qwens 262144, GLM 5.3
-  Flash 1048576) with output capped at a quarter of that, because a request fails when
-  prompt + `max_tokens` exceeds the window.
+  and the models of the opencode `ustp-bifrost` and `ustp-openwebui` providers. Neither
+  Bifrost nor Open WebUI report limits, vision or reasoning, so without them pi falls back
+  to 128k/8k, text-only, no thinking. Source of truth is the live status page
+  (`https://info.ai.ustp.host/api/status`, VPN): per model `context.tokens`, `capabilities`
+  (vision, `reasoning.control` = accepted `reasoning_effort` levels, whether `"none"` turns
+  thinking off, `rejected` levels). The context window is the served `max_model_len` (an
+  oversized `max_tokens` makes vLLM print it: GLM 5.3 Flash and Qwen4 1048576, Mistral Large 4
+  and the Qwen3.8s 262144, Gemma 4 131072; the model cards differ). Output is a quarter of the
+  window, at most 32768 (the page's own rule; a request fails when prompt + `max_tokens`
+  exceeds the window). pi needs `reasoning`, `thinkingLevelMap` (`null` hides a level) and
+  `compat.supportsReasoningEffort` per model; opencode needs `variants` limited to the
+  accepted levels (`disabled: true` drops a built-in one). Gemma 4 is off by default and
+  left without reasoning controls. Open WebUI serves fewer models than Bifrost (Qwen4 is
+  Bifrost only).
 
 Only skills are portable between the three; commands, plugins and hooks use different
 formats/runtimes.

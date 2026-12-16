@@ -11,14 +11,19 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 const cost = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
 
+// Thinking levels the servers accept (reasoning_effort), measured by the USTP status page
+// (info.ai.ustp.host). `null` hides a level; "none" is how the Qwens switch thinking off.
+const alwaysOn = { off: null, minimal: null, low: "low", medium: "medium", high: "high" };
+const lowMedium = { off: "none", minimal: null, low: "low", medium: "medium", high: null };
+const compat = { supportsReasoningEffort: true, thinkingFormat: "openai" as const };
+
 const models = [
-	{ id: "vllm/GLM-5.3-Flash-NVFP4", name: "GLM 5.3 Flash", contextWindow: 1048576, maxTokens: 262144 },
-	{ id: "vllm/Mistral-Large-4-1T-A52B-NVFP4", name: "Mistral Large 4", contextWindow: 131072, maxTokens: 32768 },
-	{ id: "vllm/Qwen3.8-Flash-Next-NVFP4", name: "Qwen3.8 Flash Next", contextWindow: 262144, maxTokens: 65536 },
-	{ id: "vllm/Qwen3.8-27B-FP8", name: "Qwen3.8 27B", contextWindow: 262144, maxTokens: 65536 },
-	{ id: "vllm/Qwen3-Coder-Next-FP8", name: "Qwen3 Coder Next", contextWindow: 262144, maxTokens: 65536 },
-	{ id: "vllm/gemma-4-31B-it", name: "Gemma 4 31B", contextWindow: 131072, maxTokens: 32768 },
-].map((model) => ({ ...model, reasoning: false, input: ["text" as const], cost }));
+	{ id: "vllm/GLM-5.3-Flash-NVFP4", name: "GLM-5.3-Flash-NVFP4", contextWindow: 1048576, maxTokens: 32768, reasoning: true, thinkingLevelMap: alwaysOn, compat },
+	{ id: "vllm/Mistral-Large-4-1T-A52B-NVFP4", name: "Mistral-Large-4-1T-A52B-NVFP4", contextWindow: 262144, maxTokens: 32768, reasoning: true, thinkingLevelMap: alwaysOn, compat },
+	{ id: "vllm/Qwen3.8-Flash-Next-NVFP4", name: "Qwen3.8-Flash-Next-NVFP4", contextWindow: 262144, maxTokens: 32768, reasoning: true, thinkingLevelMap: lowMedium, compat },
+	{ id: "vllm/Qwen3.8-27B-FP8", name: "Qwen3.8-27B-FP8", contextWindow: 262144, maxTokens: 32768, reasoning: true, thinkingLevelMap: lowMedium, compat },
+	{ id: "vllm/gemma-4-31B-it", name: "gemma-4-31B-it", contextWindow: 131072, maxTokens: 32768 },
+].map((model) => ({ reasoning: false, input: ["text" as const, "image" as const], cost, ...model }));
 
 export default function (pi: ExtensionAPI) {
 	const baseUrl = process.env.OPENWEBUI_URL;

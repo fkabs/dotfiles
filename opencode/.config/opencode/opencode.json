@@ -16,46 +16,171 @@
       },
       "models": {
         "vllm/GLM-5.3-Flash-NVFP4": {
-          "name": "GLM 5.3 Flash",
+          "name": "GLM-5.3-Flash-NVFP4",
           "reasoning": true,
+          "tool_call": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 1048576,
-            "output": 262144
+            "output": 32768
+          },
+          "variants": {
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "medium": {
+              "reasoningEffort": "medium"
+            },
+            "high": {
+              "reasoningEffort": "high"
+            }
           }
         },
         "vllm/Mistral-Large-4-1T-A52B-NVFP4": {
-          "name": "Mistral Large 4",
+          "name": "Mistral-Large-4-1T-A52B-NVFP4",
           "reasoning": true,
+          "tool_call": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
-            "context": 131072,
+            "context": 262144,
             "output": 32768
+          },
+          "variants": {
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "medium": {
+              "reasoningEffort": "medium"
+            },
+            "high": {
+              "reasoningEffort": "high"
+            }
           }
         },
         "vllm/Qwen3.8-Flash-Next-NVFP4": {
-          "name": "Qwen3.8 Flash Next",
+          "name": "Qwen3.8-Flash-Next-NVFP4",
           "reasoning": true,
+          "tool_call": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 262144,
-            "output": 65536
+            "output": 32768
+          },
+          "variants": {
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "medium": {
+              "reasoningEffort": "medium"
+            },
+            "high": {
+              "disabled": true
+            },
+            "none": {
+              "reasoningEffort": "none"
+            }
           }
         },
         "vllm/Qwen3.8-27B-FP8": {
-          "name": "Qwen3.8 27B",
+          "name": "Qwen3.8-27B-FP8",
           "reasoning": true,
+          "tool_call": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 262144,
-            "output": 65536
+            "output": 32768
+          },
+          "variants": {
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "medium": {
+              "reasoningEffort": "medium"
+            },
+            "high": {
+              "disabled": true
+            },
+            "none": {
+              "reasoningEffort": "none"
+            }
           }
         },
-        "vllm/Qwen3-Coder-Next-FP8": {
-          "name": "Qwen3 Coder Next",
+        "vllm/Qwen4-35B-A3B-FP8": {
+          "name": "Qwen4-35B-A3B-FP8",
+          "reasoning": true,
+          "tool_call": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
-            "context": 262144,
-            "output": 65536
+            "context": 1048576,
+            "output": 32768
+          },
+          "variants": {
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "high": {
+              "reasoningEffort": "high"
+            },
+            "medium": {
+              "disabled": true
+            },
+            "none": {
+              "reasoningEffort": "none"
+            }
           }
         },
         "vllm/gemma-4-31B-it": {
-          "name": "Gemma 4 31B",
+          "name": "gemma-4-31B-it",
+          "tool_call": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 131072,
             "output": 32768
@@ -72,46 +197,139 @@
       },
       "models": {
         "vllm/GLM-5.3-Flash-NVFP4": {
-          "name": "GLM 5.3 Flash",
+          "name": "GLM-5.3-Flash-NVFP4",
           "reasoning": true,
+          "tool_call": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 1048576,
-            "output": 262144
+            "output": 32768
+          },
+          "variants": {
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "medium": {
+              "reasoningEffort": "medium"
+            },
+            "high": {
+              "reasoningEffort": "high"
+            }
           }
         },
         "vllm/Mistral-Large-4-1T-A52B-NVFP4": {
-          "name": "Mistral Large 4",
+          "name": "Mistral-Large-4-1T-A52B-NVFP4",
           "reasoning": true,
+          "tool_call": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
-            "context": 131072,
+            "context": 262144,
             "output": 32768
+          },
+          "variants": {
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "medium": {
+              "reasoningEffort": "medium"
+            },
+            "high": {
+              "reasoningEffort": "high"
+            }
           }
         },
         "vllm/Qwen3.8-Flash-Next-NVFP4": {
-          "name": "Qwen3.8 Flash Next",
+          "name": "Qwen3.8-Flash-Next-NVFP4",
           "reasoning": true,
+          "tool_call": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 262144,
-            "output": 65536
+            "output": 32768
+          },
+          "variants": {
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "medium": {
+              "reasoningEffort": "medium"
+            },
+            "high": {
+              "disabled": true
+            },
+            "none": {
+              "reasoningEffort": "none"
+            }
           }
         },
         "vllm/Qwen3.8-27B-FP8": {
-          "name": "Qwen3.8 27B",
+          "name": "Qwen3.8-27B-FP8",
           "reasoning": true,
+          "tool_call": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 262144,
-            "output": 65536
-          }
-        },
-        "vllm/Qwen3-Coder-Next-FP8": {
-          "name": "Qwen3 Coder Next",
-          "limit": {
-            "context": 262144,
-            "output": 65536
+            "output": 32768
+          },
+          "variants": {
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "medium": {
+              "reasoningEffort": "medium"
+            },
+            "high": {
+              "disabled": true
+            },
+            "none": {
+              "reasoningEffort": "none"
+            }
           }
         },
         "vllm/gemma-4-31B-it": {
-          "name": "Gemma 4 31B",
+          "name": "gemma-4-31B-it",
+          "tool_call": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 131072,
             "output": 32768
