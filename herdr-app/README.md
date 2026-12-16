@@ -54,11 +54,9 @@ edited it no longer receives new default keys, add them by hand.
 The mod is
 [herdrdev/herdr-layout-examples](https://github.com/herdrdev/herdr-layout-examples/tree/main/tmux-prefix)
 with prefix Ctrl+Space instead of Ctrl+B and extra keys in `BINDINGS` in `main.js`:
-`v - b s w N W D T X g e o t f`. It runs `hc keys` to send the literal prefix. Edits are
+`v - b s w N W D T X e o t f`. It runs `hc keys` to send the literal prefix. Edits are
 live.
 
-- `g`: the Git Good dialog (a third-party mod, below; lazygit moved to the Changes panel's
-  header menu)
 - `o`: a VS Code window on the focused pane's folder
 - `t`: a new Ghostty window there (macOS only, `--window-save-state=never` or it restores
   an old window)
@@ -196,9 +194,6 @@ picks up a re-copied mod after switching layouts away and back.
 
 - [`usage-limits`](https://github.com/nozikov/herdr-usage-limits) (`mods/usage-limits`): Claude
   Code and Codex limits in the status bar of the `home` layout
-- [`git-good`](https://github.com/CodeyPacker/herdr-mods/tree/main/git-good)
-  (`mods/git-good`): git dialog (changed files with diff, staging by file or hunk, commit,
-  pull, push, stash, switching and creating branches), on Ctrl+Space `g`
 
 Without `usage-limits`, set its slot in `layouts/home.json` back to the plain `status`
 block (`"size": {"px": 28}`) for the bottom row.

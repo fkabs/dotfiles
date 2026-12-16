@@ -36,8 +36,6 @@ const BINDINGS = [
   ["l", "Focus right", "pane.go", { direction: "right" }, true],
   ["x", "Close pane", "pane.close"],
   ["z", "Zoom pane", "pane.zoom"],
-  // A third-party dialog (listed in the README). Its own key, ctrl-a g, is not bound: ctrl-a belongs to the shell.
-  ["g", "Git Good", "mod.open", { name: "git-good" }],
   ["e", "Neovim (new tab)", "terminal.open", { argv: ["nvim", "."], name: "nvim" }],
   // A command may be a function instead of a herdr command name.
   // ponytail: local only; a remote space's cwd would open locally, use code --remote ssh-remote+<host> if needed.
@@ -136,9 +134,11 @@ export default class TmuxPrefix extends View {
     const t = theme();
     // The short list hides arrows and digits. Fill column by column: BINDINGS is
     // ordered so each column reads as one topic in both the short and full list.
+    // Column lengths differ by at most one, the longer ones last.
     const rows = this.all ? BINDINGS : BINDINGS.filter(([key]) => !["left", "right", "up", "down"].includes(key) && !/^\d$/.test(key));
-    const per = Math.ceil(rows.length / COLUMNS);
-    const columns = Array.from({ length: COLUMNS }, (_, i) => rows.slice(i * per, (i + 1) * per));
+    const base = Math.floor(rows.length / COLUMNS), extra = rows.length % COLUMNS;
+    let start = 0;
+    const columns = Array.from({ length: COLUMNS }, (_, i) => rows.slice(start, (start += base + (i >= COLUMNS - extra ? 1 : 0))));
     return v_flex().id("tmux-prefix").track_focus(this.handle)
       .on_key_down((e, cx) => this.key(e, cx))
       .p(14).gap(8).bg(t.popover).text_color(t.foreground)
