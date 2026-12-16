@@ -54,6 +54,24 @@ if [[ -d "$HOME/.opencode/bin" ]]; then
     path+=("$HOME/.opencode/bin")
 fi
 
+# ssh-agent: keep an existing socket (macOS launchd, ssh -A), else use the
+# systemd user agent, else start one at a fixed path shared by all shells
+if [[ -z "$SSH_AUTH_SOCK" ]]; then
+    # XDG_RUNTIME_DIR is unset when pam_systemd didn't run (su, some tmux/cron)
+    _ssh_sock="${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket"
+    if [[ -S "$_ssh_sock" ]]; then
+        export SSH_AUTH_SOCK="$_ssh_sock"
+    else
+        export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+        ssh-add -l &>/dev/null
+        if [[ $? -eq 2 ]]; then   # 2 = cannot reach an agent
+            rm -f "$SSH_AUTH_SOCK"
+            eval "$(ssh-agent -s -a "$SSH_AUTH_SOCK")" >/dev/null
+        fi
+    fi
+    unset _ssh_sock
+fi
+
 # starship (prompt)
 eval "$(starship init zsh)"
 

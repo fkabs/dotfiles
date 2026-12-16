@@ -58,11 +58,6 @@ export PAGER=less
 # Require pip to be run within a virtualenv (can be bypassed with gpip or nopip)
 export PIP_REQUIRE_VIRTUALENV=true
 
-# SSH_AGENT_SOCK when on linux
-if [[ $(uname) == Linux ]]; then
-    export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
-fi
-
 # Use vim as sudo editor
 export SUDO_EDITOR=vim
 

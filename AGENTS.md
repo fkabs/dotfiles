@@ -70,8 +70,13 @@ Tools the README lists as required are assumed installed; never guard those on "
 PATH". Guard only what has no Linux equivalent at all, and optional tools (`.zsh_config`:
 `docker`, `mole`, `~/.elan/bin`, `~/.opencode/bin`):
 
-- `zsh/.zshenv`: `[[ $(uname) == Darwin/Linux ]]` for `$BROWSER`, `$SSH_AUTH_SOCK`,
-  TeX Live. `.zshenv` stays exports-only.
+- `zsh/.zshenv`: `[[ $(uname) == Darwin/Linux ]]` for `$BROWSER`, TeX Live. `.zshenv`
+  stays exports-only.
+- `zsh/.config/zsh/.zsh_config`: the ssh-agent block keeps an existing `$SSH_AUTH_SOCK`
+  (macOS launchd, `ssh -A`), else uses the systemd socket
+  (`${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket`) if it exists, else starts an
+  agent at `~/.ssh/agent.sock`. State-based, so no OS gate. It can't live in `.zshenv`
+  (it starts a process).
 - `zsh/.config/zsh/.zprofile`: loads Homebrew by probing all three prefixes (macOS
   arm64/Intel, Linuxbrew). It's an `eval`, so login shells only.
 - `functions/{brewup,brewzap,backup}`: `(( $+commands[mas] ))`,
