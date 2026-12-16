@@ -190,10 +190,9 @@ Kept in sync by hand, no automation:
   (different schema). Secrets come from `.zsh_secrets` via `{env:VAR}`; no OAuth needed.
 - Claude Code MCP servers (none at user scope now; context7 and github come from plugins)
   would live in untracked `~/.claude.json`, not tracked here.
-- USTP model settings live in four places, keep them in sync: `pi/.pi/agent/models.json`
-  (`modelOverrides` for the `bifrost` provider), `pi/.pi/agent/extensions/ustp-openwebui.ts`,
-  and the models of the opencode `ustp-bifrost` and `ustp-openwebui` providers. Neither
-  Bifrost nor Open WebUI report limits, vision or reasoning, so without them pi falls back
+- USTP model settings live in two places, keep them in sync: `pi/.pi/agent/models.json`
+  (`modelOverrides` for the `bifrost` provider) and the models of the opencode
+  `ustp-bifrost` provider. Bifrost reports no limits, vision or reasoning, so without them pi falls back
   to 128k/8k, text-only, no thinking. Source of truth is the live status page
   (`https://info.ai.ustp.host/api/status`, VPN): per model `context.tokens`, `capabilities`
   (vision, `reasoning.control` = accepted `reasoning_effort` levels, whether `"none"` turns
@@ -204,8 +203,7 @@ Kept in sync by hand, no automation:
   exceeds the window). pi needs `reasoning`, `thinkingLevelMap` (`null` hides a level) and
   `compat.supportsReasoningEffort` per model; opencode needs `variants` limited to the
   accepted levels (`disabled: true` drops a built-in one). Gemma 4 is off by default and
-  left without reasoning controls. Open WebUI serves fewer models than Bifrost (Qwen4 is
-  Bifrost only).
+  left without reasoning controls.
 
 Only skills are portable between the three; commands, plugins and hooks use different
 formats/runtimes.
@@ -217,11 +215,6 @@ formats/runtimes.
   `BIFROST_VIRTUAL_KEY` from `.zsh_secrets`, key sent as `Authorization` plus
   `x-bf-vk`). The model list is static: opencode does not auto-discover from `/models`
   like `pi-bifrost-provider`, so add new Bifrost models to `opencode.json` by hand.
-- `ustp-openwebui` provider = the same models through Open WebUI (`OPENWEBUI_URL` incl. `/api`,
-  `OPENWEBUI_API_KEY` from `.zsh_secrets`; key under Settings > Account), reachable
-  worldwide while Bifrost only works inside the USTP network. Model IDs are identical.
-  pi gets it from the `ustp-openwebui.ts` extension (`models.json` can't read the URL from an
-  env var); pi's default stays `bifrost`, switch with `/model` when off the USTP network.
 
 ### pi specifics
 

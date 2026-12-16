@@ -21,12 +21,7 @@
     "bifrost/vllm/Qwen3.8-27B-FP8",
     "bifrost/vllm/Qwen3.8-Flash-Next-NVFP4",
     "bifrost/vllm/Qwen4-35B-A3B-FP8",
-    "bifrost/vllm/gemma-4-31B-it",
-    "ustp-openwebui/vllm/GLM-5.3-Flash-NVFP4",
-    "ustp-openwebui/vllm/Mistral-Large-4-1T-A52B-NVFP4",
-    "ustp-openwebui/vllm/Qwen3.8-27B-FP8",
-    "ustp-openwebui/vllm/Qwen3.8-Flash-Next-NVFP4",
-    "ustp-openwebui/vllm/gemma-4-31B-it"
+    "bifrost/vllm/gemma-4-31B-it"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.90.0",
