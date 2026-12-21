@@ -108,7 +108,6 @@
       "autoCompactWindow": 1000000
     }
   },
-  "advisorModel": "fable",
   "pluginConfigs": {
     "cc-plugin-agents-md@builtin": {
       "options": {
