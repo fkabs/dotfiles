@@ -202,13 +202,18 @@ Kept in sync by hand, no automation:
   (`https://info.ai.ustp.host/api/status`, VPN): per model `context.tokens`, `capabilities`
   (vision, `reasoning.control` = accepted `reasoning_effort` levels, whether `"none"` turns
   thinking off, `rejected` levels). The context window is the served `max_model_len` (an
-  oversized `max_tokens` makes vLLM print it: GLM 5.3 Flash and Qwen4 1048576, Mistral Large 4
-  and the Qwen3.8s 262144, Gemma 4 131072; the model cards differ). Output is a quarter of the
+  oversized `max_tokens` makes vLLM print it: GLM 5.3 Flash, NemoChonk and Qwen4 1048576,
+  Mistral Large 4 and the Qwen3.8s 262144; the model cards differ). Output is a quarter of the
   window, at most 32768 (the page's own rule; a request fails when prompt + `max_tokens`
   exceeds the window). pi needs `reasoning`, `thinkingLevelMap` (`null` hides a level) and
   `compat.supportsReasoningEffort` per model; opencode needs `variants` limited to the
-  accepted levels (`disabled: true` drops a built-in one). Gemma 4 is off by default and
-  left without reasoning controls.
+  accepted levels (`disabled: true` drops a built-in one). The levels change between
+  server updates and include `xhigh` and `max` on some models; pi only offers those when
+  the map names them, opencode as custom variants. The page measures levels on the model
+  server; Bifrost rewrites `reasoning_effort: "max"` to `"xhigh"` on the way, so a model that
+  only knows `max` (NemoChonk) is limited to its other levels through Bifrost. A model the
+  status page lists `offline` that Bifrost no longer lists or refuses ("not allowed for
+  virtual key") is gone: remove it from both files and from pi's `enabledModels`.
 
 Only skills are portable between the three; commands, plugins and hooks use different
 formats/runtimes.

@@ -36,11 +36,14 @@
             "low": {
               "reasoningEffort": "low"
             },
-            "medium": {
-              "reasoningEffort": "medium"
-            },
             "high": {
               "reasoningEffort": "high"
+            },
+            "max": {
+              "reasoningEffort": "max"
+            },
+            "medium": {
+              "disabled": true
             }
           }
         },
@@ -97,6 +100,9 @@
             "medium": {
               "reasoningEffort": "medium"
             },
+            "xhigh": {
+              "reasoningEffort": "xhigh"
+            },
             "high": {
               "disabled": true
             },
@@ -128,6 +134,9 @@
             },
             "medium": {
               "reasoningEffort": "medium"
+            },
+            "xhigh": {
+              "reasoningEffort": "xhigh"
             },
             "high": {
               "disabled": true
@@ -161,6 +170,9 @@
             "high": {
               "reasoningEffort": "high"
             },
+            "xhigh": {
+              "reasoningEffort": "xhigh"
+            },
             "medium": {
               "disabled": true
             },
@@ -169,8 +181,9 @@
             }
           }
         },
-        "vllm/gemma-4-31B-it": {
-          "name": "gemma-4-31B-it",
+        "vllm/NemoChonk-Nano-95B-A7B-Preview": {
+          "name": "NemoChonk-Nano-95B-A7B-Preview",
+          "reasoning": true,
           "tool_call": true,
           "modalities": {
             "input": [
@@ -182,8 +195,19 @@
             ]
           },
           "limit": {
-            "context": 131072,
+            "context": 1048576,
             "output": 32768
+          },
+          "variants": {
+            "low": {
+              "reasoningEffort": "low"
+            },
+            "high": {
+              "reasoningEffort": "high"
+            },
+            "medium": {
+              "disabled": true
+            }
           }
         }
       }
