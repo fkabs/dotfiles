@@ -118,8 +118,9 @@ in `plugins/lsp/`; both dirs are auto-imported, so a new plugin is just a new fi
 and `debugpy` come from `uv tool install`, and `dap-python.lua` hardcodes
 `~/.local/share/uv/tools/debugpy/bin/python`. lazy's update checker and Mason's install on
 start are off as root (`sudo` keeps `$HOME`, so root's files would land in
-`~/.local/share/nvim` and block later fetches); a plugin stuck behind upstream is repaired
-with `sudo chown -R "$USER" ~/.local/share/nvim ~/.cache/nvim`.
+`~/.local/share/nvim` and block later fetches); a plugin stuck behind upstream, or a Mason
+npm tool failing with `EACCES`, is repaired with
+`sudo chown -R "$USER" ~/.local/share/nvim ~/.cache/nvim ~/.npm`.
 
 ## Other Packages
 
