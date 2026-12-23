@@ -57,7 +57,7 @@ return {
                 'sql-formatter',
             },
             auto_update = true,
-            run_on_start = true,
+            run_on_start = vim.uv.getuid() ~= 0, -- not as root, see lazy.lua
             integrations = {
                 ['mason-lspconfig'] = true,
                 ['mason-null-ls'] = false,

@@ -22,7 +22,7 @@ require('lazy').setup({
         { import = 'fkabs.plugins.lsp' },
     },
     checker = {
-        enabled = true,
+        enabled = vim.uv.getuid() ~= 0, -- as root (sudo vim) it leaves root-owned files in ~/.local/share/nvim
         notify = false,
     },
     change_detection = {

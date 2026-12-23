@@ -116,7 +116,10 @@ in `plugins/lsp/`; both dirs are auto-imported, so a new plugin is just a new fi
 `lazy-lock.json` is tracked (pinned plugin versions across machines): commit it after
 `:Lazy update` or `brewup` (which runs `Lazy! sync`). Python tools are not Mason's: `ruff`
 and `debugpy` come from `uv tool install`, and `dap-python.lua` hardcodes
-`~/.local/share/uv/tools/debugpy/bin/python`.
+`~/.local/share/uv/tools/debugpy/bin/python`. lazy's update checker and Mason's install on
+start are off as root (`sudo` keeps `$HOME`, so root's files would land in
+`~/.local/share/nvim` and block later fetches); a plugin stuck behind upstream is repaired
+with `sudo chown -R "$USER" ~/.local/share/nvim ~/.cache/nvim`.
 
 ## Other Packages
 
