@@ -24,6 +24,8 @@ brew upgrade --greedy
 # nvim
 echo "\n# Updating nvim Lazy and Mason"
 nvim --headless "+Lazy! sync" "+MasonToolsUpdateSync" "+qa"
+# the sync quits before :TSUpdate has finished, so update the parsers again and wait
+nvim --headless "+lua require('nvim-treesitter').update():wait(300000)" +qa
 
 # claude code
 echo "\n# Updating claude code"
