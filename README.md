@@ -53,7 +53,9 @@ Then, per package:
   not in the repo.
 - **herdr-app**: see [herdr-app/README.md](herdr-app/README.md) (third-party mods, layout switch).
 - **rex**: in the app, Settings > Themes > Import Theme, pick
-  `~/.config/rex/themes/rose-pine-moon` (once per machine).
+  `~/.config/rex/themes/rose-pine-moon` (once per machine). After `just install`, run
+  `rex skill setup`: pi and opencode get the `rex` skill from it (Claude Code's skill and
+  hook are already in the `claude` package).
 - **opencode**: `opencode service restart` from a shell that has `.zsh_secrets` loaded.
 
 ## Tools
