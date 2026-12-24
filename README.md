@@ -18,6 +18,7 @@ reference for humans too).
 | `nvim` | `~/.config/nvim` | Neovim with lazy.nvim, one file per plugin |
 | `opencode` | `~/.config/opencode` | opencode: providers, MCP, instructions, skills, theme |
 | `pi` | `~/.pi` | pi: settings, models, MCP, instructions, rules, skills, theme |
+| `rex` | `~/.config/rex` | [Rex](https://www.superlogical.com/rex) keybindings, prefix `C-Space` as in tmux, theme file |
 | `starship` | `~/.config/starship` | prompt |
 | `stow` | `~/.stow-global-ignore` | stow's ignore list: its defaults plus `.DS_Store` |
 | `tmux` | `~/.config/tmux` | prefix `C-Space`, TPM plugins |
@@ -51,6 +52,8 @@ Then, per package:
 - **git**: the signing key `~/.ssh/keys/id_ed25519.pub` and `~/.ssh/allowed_signers` are
   not in the repo.
 - **herdr-app**: see [herdr-app/README.md](herdr-app/README.md) (third-party mods, layout switch).
+- **rex**: in the app, Settings > Themes > Import Theme, pick
+  `~/.config/rex/themes/rose-pine-moon` (once per machine).
 - **opencode**: `opencode service restart` from a shell that has `.zsh_secrets` loaded.
 
 ## Tools
@@ -96,6 +99,7 @@ Assumed installed and on `PATH`. Nothing is guarded against these being missing:
 Only needed for their own package, but `brewup` updates the four CLIs without checking:
 
 - [Ghostty](https://ghostty.org/)
+- [Rex](https://www.superlogical.com/rex): terminal multiplexer (`rex`)
 - [Herdr](https://herdr.dev): the app (`herdr-app`) and `hc` (herdr-core)
 - Claude Code (`claude`), pi (`pi`), opencode (`opencode`)
 

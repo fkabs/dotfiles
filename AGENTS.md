@@ -11,7 +11,7 @@ package mirroring `$HOME` (`zsh/.config/zsh/.zshrc` → `~/.config/zsh/.zshrc`).
 Config-only: tools are installed separately, see [README.md](README.md).
 
 Packages: `bat`, `btop`, `claude`, `ghostty`, `git`, `herdr-app`, `nvim`,
-`opencode`, `pi`, `starship`, `stow`, `tmux`, `zsh`. `via/` is not a package (see [VIA](#via)).
+`opencode`, `pi`, `rex`, `starship`, `stow`, `tmux`, `zsh`. `via/` is not a package (see [VIA](#via)).
 
 ## Commands
 
@@ -38,11 +38,12 @@ Commit scope is usually the package name (`feat(herdr-app):`), comma-separated f
 - **Default: folded.** Stow links a whole dir when it can (`~/.config/nvim` → repo).
   New repo files show up instantly, but anything the app writes there lands in the
   repo. Intended for `btop` (it rewrites `btop.conf`, expect a dirty `git status`).
-- **`herdr-app`, `claude` and `opencode`: `--no-folding`** (the `case` in
+- **`herdr-app`, `claude`, `opencode` and `rex`: `--no-folding`** (the `case` in
   `justfile`). Their apps (and, for opencode, the superpowers installer) write runtime
-  state next to tracked config, so only tracked files are linked into real dirs. Cost: a
-  new tracked file needs `just restow <pkg>`, and a file the app creates in `$HOME`
-  (e.g. a skill made inside Claude Code) must be moved into the repo and restowed.
+  state next to tracked config, so only tracked files are linked into real dirs (for
+  `rex` a precaution, not verified that it writes there). Cost: a new tracked file needs
+  `just restow <pkg>`, and a file the app creates in `$HOME` (e.g. a skill made inside
+  Claude Code) must be moved into the repo and restowed.
 - **A missing target dir is folded whole.** On a machine without `~/.pi`, `just install`
   links `~/.pi` itself into the repo, and pi then writes `auth.json`, sessions and caches
   into `pi/.pi/agent/` (untracked, not ignored). Same for `~/.config` when every installed
@@ -142,8 +143,12 @@ npm tool failing with `EACCES`, is repaired with
     repo path (there it writes `gpui-kit.d.ts` and `jsconfig.json` into the repo).
   - One `main.js` per mod, no relative imports (they can't be stow-linked). Third-party
     mods are copied by hand and stay out of the repo.
+- **rex**: keybindings in `init.lua`, mirroring the tmux ones; keep the two in step. After
+  an edit: `rex config check`, then `rex config reload`. `themes/rose-pine-moon` (from
+  [rose-pine/rex](https://github.com/rose-pine/rex)) is only the import source: the app keeps
+  its own copy, so re-import after changing it.
 - **btop**: config format 1.4.7+ (GPU keys).
-- **Theme**: rose-pine-moon everywhere (ghostty, herdr-app, tmux, starship, btop, nvim,
+- **Theme**: rose-pine-moon everywhere (ghostty, rex, herdr-app, tmux, starship, btop, nvim,
   pi, claude theme and statusline, opencode). bat uses `--theme=ansi` to inherit the terminal palette.
 
 ## Claude Code, pi & opencode (`claude/`, `pi/`, `opencode/`)

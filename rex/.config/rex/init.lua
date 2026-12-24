@@ -1,0 +1,7 @@
+-- Migrated from ~/.config/tmux/tmux.conf (prefix ctrl+space)
+rex.bind("ctrl+space>r", "client.config.reload")
+rex.bind("ctrl+space>ctrl+space", "pane.send_key", { key = "ctrl+space" })
+rex.bind("ctrl+space>h", "pane.focus", { direction = "left" })
+rex.bind("ctrl+space>j", "pane.focus", { direction = "down" })
+rex.bind("ctrl+space>k", "pane.focus", { direction = "up" })
+rex.bind("ctrl+space>l", "pane.focus", { direction = "right" })
