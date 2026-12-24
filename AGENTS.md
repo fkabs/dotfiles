@@ -159,7 +159,7 @@ npm tool failing with `EACCES`, is repaired with
 | Global instructions | `CLAUDE.md` | `agent/AGENTS.md` | `AGENTS.md` (+ rules inlined) |
 | Rules | `rules/` | `rules/` | inlined in `AGENTS.md` |
 | Skills | `skills/` | `agent/skills/` | reads `~/.claude/skills`; tracked: `agent-browser`, `anatomy`, `diagram-design`, `hc`, `herdr-app`, `security-audit` |
-| Hooks / extensions | none tracked; plugins via `enabledPlugins` in `settings.json` | `agent/extensions/` (TypeScript) | plugins via `plugins` in `opencode.json` |
+| Hooks / extensions | Rex `SessionStart` hook and plugins (`enabledPlugins`), both in `settings.json` | `agent/extensions/` (TypeScript) | plugins via `plugins` in `opencode.json` |
 | Agents | — | `agent/agents/` | `agents/` |
 | Themes | `themes/` | `agent/themes/` | `themes/` |
 | Statusline | `claude-powerline.json` ([claude-powerline](https://github.com/Owloops/claude-powerline), TUI style) | — | — |
@@ -186,6 +186,10 @@ Kept in sync by hand, no automation:
 - `herdr-app` (the app's window, layouts, keys and mods): same shape as `hc`, built from `herdr-app --skill`;
   identical copies in all three, refreshed the same way. The app also writes a longer guide to
   `~/.config/herdr-app/AGENTS.md` on every start, which the skill tells an agent to read first.
+- `rex` (stub written by `rex skill setup`, which defers to the installed CLI's guide):
+  tracked for Claude Code only. pi and opencode read Rex's own untracked copy in
+  `~/.agents/skills/rex`. If setup or an update replaces the link with a regular file,
+  use the "Symlink replaced" fix above.
 - `agent-browser` ([vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser)):
   identical copies in all three of the stub the CLI ships (`$(agent-browser skills path agent-browser)/SKILL.md`).
   It only points the agent at `agent-browser skills get core`, which serves the installed
