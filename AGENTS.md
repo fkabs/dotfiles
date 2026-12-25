@@ -164,10 +164,10 @@ Kept in sync by hand, no automation:
   [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill),
   its `skills/security-audit/`; refresh by replacing all copies: byte-identical copies in
   claude and pi, plus an identical copy in opencode (like `diagram-design`).
-- `rex` (stub written by `rex skill setup`, which defers to the installed CLI's guide):
-  tracked for Claude Code only. pi and opencode read Rex's own untracked copy in
-  `~/.agents/skills/rex`. If setup or an update replaces the link with a regular file,
-  use the "Symlink replaced" fix above.
+- `rex` skill: not tracked, Rex owns it. `rex skill setup --session-naming=false` (once per
+  machine) writes it to `~/.claude/skills/rex` and, for pi and opencode, `~/.agents/skills/rex`;
+  a later run without the flag keeps the choice. It also writes the `SessionStart` hook into
+  the tracked `settings.json`. Session naming is off because sessions are named after projects.
 - `agent-browser` ([vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser)):
   identical copies in all three of the stub the CLI ships (`$(agent-browser skills path agent-browser)/SKILL.md`).
   It only points the agent at `agent-browser skills get core`, which serves the installed
