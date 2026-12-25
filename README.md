@@ -14,7 +14,6 @@ reference for humans too).
 | `claude` | `~/.claude` | Claude Code: settings, global instructions, rules, skills, theme, statusline |
 | `ghostty` | `~/.config/ghostty` | terminal config, theme |
 | `git` | `~/.gitconfig`, `~/.gitignore_global`, `~/.gitattributes` | aliases, difftools, SSH signing key |
-| `herdr-app` | `~/.config/herdr-app` | [Herdr](https://herdr.dev) keys, settings, theme, layout and mods, see [herdr-app/README.md](herdr-app/README.md) |
 | `nvim` | `~/.config/nvim` | Neovim with lazy.nvim, one file per plugin |
 | `opencode` | `~/.config/opencode` | opencode: providers, MCP, instructions, skills, theme |
 | `pi` | `~/.pi` | pi: settings, models, MCP, instructions, rules, skills, theme |
@@ -51,7 +50,6 @@ Then, per package:
   (not from Mason; the debugger looks for `~/.local/share/uv/tools/debugpy`).
 - **git**: the signing key `~/.ssh/keys/id_ed25519.pub` and `~/.ssh/allowed_signers` are
   not in the repo.
-- **herdr-app**: see [herdr-app/README.md](herdr-app/README.md) (third-party mods, layout switch).
 - **rex**: in the app, Settings > Themes > Import Theme, pick
   `~/.config/rex/themes/rose-pine-moon` (once per machine). After `just install`, run
   `rex skill setup`: pi and opencode get the `rex` skill from it (Claude Code's skill and
@@ -93,16 +91,15 @@ Assumed installed and on `PATH`. Nothing is guarded against these being missing:
   to `~/.antidote` on first shell start, no manual install needed
 - [`pre-commit`](https://pre-commit.com/) and
   [`betterleaks`](https://github.com/betterleaks/betterleaks): the secret scan on commit
-- a [Nerd Font](https://www.nerdfonts.com/), here FiraCode Nerd Font (Mono for the
-  terminal, Propo for Herdr's sidebar icons): the prompt, tmux and Herdr use its glyphs
+- a [Nerd Font](https://www.nerdfonts.com/), here FiraCode Nerd Font Mono: the
+  prompt and tmux use its glyphs
 
 ### Apps and agents
 
-Only needed for their own package, but `brewup` updates the four CLIs without checking:
+Only needed for their own package, but `brewup` updates the three agent CLIs without checking:
 
 - [Ghostty](https://ghostty.org/)
 - [Rex](https://www.superlogical.com/rex): terminal multiplexer (`rex`)
-- [Herdr](https://herdr.dev): the app (`herdr-app`) and `hc` (herdr-core)
 - Claude Code (`claude`), pi (`pi`), opencode (`opencode`)
 
 ### Optional
@@ -112,7 +109,6 @@ Only used on demand, or genuinely macOS-only regardless of what's installed:
 - Difftools for `git difftool -t <name>`: Beyond Compare (`bc`, the default, also the
   mergetool), VS Code (`vscode`, needs `code` on `PATH`),
   [`difftastic`](https://github.com/Wilfred/difftastic) (`difft`), `exiftool`
-- [`lazygit`](https://github.com/jesseduffield/lazygit): opened from Herdr's Changes panel
 - [`agent-browser`](https://github.com/vercel-labs/agent-browser): browser automation for
   the coding agents (the `agent-browser` skill in all three)
 - [`btop`](https://github.com/aristocratos/btop): **1.4.7+** config format (GPU keys)

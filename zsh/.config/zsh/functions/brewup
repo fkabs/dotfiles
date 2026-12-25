@@ -31,10 +31,6 @@ nvim --headless "+lua require('nvim-treesitter').update():wait(300000)" +qa
 echo "\n# Updating claude code"
 claude update
 
-# hc (herdr-core)
-echo "\n# Updating hc"
-hc update
-
 # opencode
 echo "\n# Updating opencode"
 opencode upgrade

@@ -10,7 +10,7 @@ with [GNU Stow](https://www.gnu.org/software/stow/). Each top-level dir is a sto
 package mirroring `$HOME` (`zsh/.config/zsh/.zshrc` → `~/.config/zsh/.zshrc`).
 Config-only: tools are installed separately, see [README.md](README.md).
 
-Packages: `bat`, `btop`, `claude`, `ghostty`, `git`, `herdr-app`, `nvim`,
+Packages: `bat`, `btop`, `claude`, `ghostty`, `git`, `nvim`,
 `opencode`, `pi`, `rex`, `starship`, `stow`, `tmux`, `zsh`. `via/` is not a package (see [VIA](#via)).
 
 ## Commands
@@ -30,7 +30,7 @@ Commits run a [betterleaks](https://github.com/betterleaks/betterleaks) secret s
 pre-commit (`.pre-commit-config.yaml`). Never bypass it. The hook is per clone
 (`pre-commit install`) and calls the `betterleaks` binary on `PATH`.
 
-Commit scope is usually the package name (`feat(herdr-app):`), comma-separated for several
+Commit scope is usually the package name (`feat(nvim):`), comma-separated for several
 (`feat(claude,pi,opencode):`).
 
 ## Stow Folding
@@ -38,7 +38,7 @@ Commit scope is usually the package name (`feat(herdr-app):`), comma-separated f
 - **Default: folded.** Stow links a whole dir when it can (`~/.config/nvim` → repo).
   New repo files show up instantly, but anything the app writes there lands in the
   repo. Intended for `btop` (it rewrites `btop.conf`, expect a dirty `git status`).
-- **`herdr-app`, `claude`, `opencode` and `rex`: `--no-folding`** (the `case` in
+- **`claude`, `opencode` and `rex`: `--no-folding`** (the `case` in
   `justfile`). Their apps (and, for opencode, the superpowers installer) write runtime
   state next to tracked config, so only tracked files are linked into real dirs (for
   `rex` a precaution, not verified that it writes there). Cost: a new tracked file needs
@@ -60,8 +60,7 @@ Commit scope is usually the package name (`feat(herdr-app):`), comma-separated f
   ignore list has `^/README.*`). An `AGENTS.md` there, or a README deeper down, is linked
   into `$HOME`.
 - **Symlink replaced by a regular file.** Some writers swap the link for a real file
-  (Claude Code → `~/.claude/settings.json`; possibly herdr-app's `settings.json`/`keys.json`
-  when saved from its Settings UI or after `app.reset`, not verified).
+  (Claude Code → `~/.claude/settings.json`).
   Fix: `cp` the file back into the repo, `rm` the target (stow won't link over a
   regular file), `just install <pkg>`.
 
@@ -131,24 +130,12 @@ npm tool failing with `EACCES`, is repaired with
   `vscode`, `difft`, `exiftool`).
 - **tmux**: prefix `C-Space`, TPM at `~/.tmux/plugins/tpm/tpm`, plugins cached in
   `$XDG_CACHE_HOME/tmux/plugins`.
-- **herdr-app**: config for the Herdr desktop app (`~/.config/herdr-app`, `--no-folding`):
-  `keys.json`, `settings.json`, the theme, the `home` layout, the `tmux-prefix` mod and
-  six mods of my own. **Read [herdr-app/README.md](herdr-app/README.md) before changing
-  anything in it**; it is not loaded automatically. It has what each mod does, the test
-  commands, the third-party mods and the new-machine steps. The rules that bite most:
-  - After editing a stowed mod, `touch -h ~/.config/herdr-app/mods/<mod>/main.js`: the app
-    doesn't notice edits made through a symlink and keeps running the old code. Same for
-    `settings.json` (`touch -h ~/.config/herdr-app/settings.json`).
-  - Run `herdr-app check` on the linked `~/.config/herdr-app/mods/<mod>` copy, never on the
-    repo path (there it writes `gpui-kit.d.ts` and `jsconfig.json` into the repo).
-  - One `main.js` per mod, no relative imports (they can't be stow-linked). Third-party
-    mods are copied by hand and stay out of the repo.
 - **rex**: keybindings in `init.lua`, mirroring the tmux ones; keep the two in step. After
   an edit: `rex config check`, then `rex config reload`. `themes/rose-pine-moon` (from
   [rose-pine/rex](https://github.com/rose-pine/rex)) is only the import source: the app keeps
   its own copy, so re-import after changing it.
 - **btop**: config format 1.4.7+ (GPU keys).
-- **Theme**: rose-pine-moon everywhere (ghostty, rex, herdr-app, tmux, starship, btop, nvim,
+- **Theme**: rose-pine-moon everywhere (ghostty, rex, tmux, starship, btop, nvim,
   pi, claude theme and statusline, opencode). bat uses `--theme=ansi` to inherit the terminal palette.
 
 ## Claude Code, pi & opencode (`claude/`, `pi/`, `opencode/`)
@@ -158,7 +145,7 @@ npm tool failing with `EACCES`, is repaired with
 | Settings | `settings.json` | `agent/settings.json`, `agent/mcp.json`, `agent/models.json`, `agent/keybindings.json` | `opencode.json` (plugins, provider, mcp), `cli.json` (theme) |
 | Global instructions | `CLAUDE.md` | `agent/AGENTS.md` | `AGENTS.md` (+ rules inlined) |
 | Rules | `rules/` | `rules/` | inlined in `AGENTS.md` |
-| Skills | `skills/` | `agent/skills/` | reads `~/.claude/skills`; tracked: `agent-browser`, `anatomy`, `diagram-design`, `hc`, `herdr-app`, `security-audit` |
+| Skills | `skills/` | `agent/skills/` | reads `~/.claude/skills`; tracked: `agent-browser`, `anatomy`, `diagram-design`, `security-audit` |
 | Hooks / extensions | Rex `SessionStart` hook and plugins (`enabledPlugins`), both in `settings.json` | `agent/extensions/` (TypeScript) | plugins via `plugins` in `opencode.json` |
 | Agents | — | `agent/agents/` | `agents/` |
 | Themes | `themes/` | `agent/themes/` | `themes/` |
@@ -177,15 +164,6 @@ Kept in sync by hand, no automation:
   [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill),
   its `skills/security-audit/`; refresh by replacing all copies: byte-identical copies in
   claude and pi, plus an identical copy in opencode (like `diagram-design`).
-- `hc` (herdr-core manual): identical copies in all three. `SKILL.md` is a frontmatter
-  block (name, description) plus the verbatim output of `hc --skill`; it goes stale when
-  herdr-core updates. Refresh: regenerate the claude copy (same frontmatter, then
-  `hc --skill`), `cp` it over the pi and opencode copies. Terminals hc starts get secrets and
-  PATH from herdr-core's environment: after a reboot run `hc server restart --fresh` once from
-  a terminal outside Herdr (with `.zsh_secrets` loaded).
-- `herdr-app` (the app's window, layouts, keys and mods): same shape as `hc`, built from `herdr-app --skill`;
-  identical copies in all three, refreshed the same way. The app also writes a longer guide to
-  `~/.config/herdr-app/AGENTS.md` on every start, which the skill tells an agent to read first.
 - `rex` (stub written by `rex skill setup`, which defers to the installed CLI's guide):
   tracked for Claude Code only. pi and opencode read Rex's own untracked copy in
   `~/.agents/skills/rex`. If setup or an update replaces the link with a regular file,
@@ -242,7 +220,7 @@ formats/runtimes.
 ### pi specifics
 
 - Packages (`packages` in `settings.json`, installed at startup): `pi-subagents`,
-  superpowers, `pi-rules`, `pi-bifrost-provider`, diagram-design, `@narumitw/pi-herdr`,
+  superpowers, `pi-rules`, `pi-bifrost-provider`, diagram-design,
   `pi-powerline-footer`.
 - Keep `pi` out of the `--no-folding` case: `pi-rules` skips a rule file whose real path
   is outside the rules dir ("symlink escape"). `~/.pi/rules` is one dir link, so pi's
