@@ -1,0 +1,136 @@
+#!/usr/bin/env zsh
+# Sync the USTP Bifrost models in the pi and opencode configs with the live servers.
+# Needs the VPN and .zsh_secrets. Model entries are regenerated from scratch, so hand
+# edits inside them are overwritten.
+emulate zsh
+setopt pipe_fail
+
+status_url=https://info.ai.ustp.host/api/status
+root=${0:A:h:h}
+pi_models=$root/pi/.pi/agent/models.json
+pi_settings=$root/pi/.pi/agent/settings.json
+opencode=$root/opencode/.config/opencode/opencode.json
+
+die() { print -ru2 -- "error: $1 (nothing written)"; exit 1 }
+
+[[ -v BIFROST_URL ]] || source $root/zsh/.config/zsh/.zsh_secrets
+for name in BIFROST_URL BIFROST_API_KEY BIFROST_VIRTUAL_KEY; do
+  [[ -n ${(P)name} ]] || die "$name is not set"
+done
+base=${${BIFROST_URL%/}%/v1}/v1
+tmp=$(mktemp -d) || die "no temp dir"
+trap 'rm -rf $tmp' EXIT
+
+# fetch WHAT OUTFILE CURL_ARGS...: sets $code, aborts on anything but 200 and 400.
+# curl's own messages are dropped, they name the host.
+fetch() {
+  code=$(curl -s -m 90 -o $2 -w '%{http_code}' "${@:3}") || die "$1: curl error $?"
+  [[ $code == (200|400) ]] || die "$1: HTTP $code"
+}
+# The headers go through a file descriptor to keep the keys out of the process list.
+bifrost() {
+  fetch "$1" $2 "${@:3}" -H 'Content-Type: application/json' -H @<(
+    print -r -- "Authorization: Bearer $BIFROST_API_KEY"
+    print -r -- "x-bf-vk: $BIFROST_VIRTUAL_KEY")
+}
+
+fetch "status page" $tmp/status $status_url
+bifrost "Bifrost model list" $tmp/listing $base/models
+jq -e '.deployments | length > 0' $tmp/status &>/dev/null &&
+  jq -e '.data | length > 0' $tmp/listing &>/dev/null ||
+  die "empty model list from Bifrost or the status page"
+
+defs='
+def info($m): [$status[0].deployments[] | select(.gateway_id == $m)]
+  | map(select(.status == "operational"))[0] // .[0];   # a model can be served twice
+def problem: if . == null then "is not on the status page"
+  elif .kind != "chat" then "skip"
+  elif .status != "operational" then "is \(.status)"
+  elif .capabilities.reasoning.control | .checked and .mode == "levels" | not
+    then "has no checked reasoning levels"
+  else null end;
+($listing[0].data | map(.id)) as $listed |'
+
+# Test each advertised level through Bifrost, which rewrites some of them.
+jq -nr --slurpfile status $tmp/status --slurpfile listing $tmp/listing "$defs"'
+  $listed[] as $m | info($m) | select(problem == null)
+  | .capabilities.reasoning.control.levels[] | "\($m)\t\(.)"' > $tmp/levels || die "status page: unexpected format"
+: > $tmp/probes
+while IFS=$'\t' read -r model level; do
+  bifrost "test $model $level" /dev/null $base/chat/completions -d "$(jq -n --arg m $model --arg l $level '{
+    model: $m, reasoning_effort: $l, max_tokens: 16,
+    messages: [{role: "user", content: "What is 17*23?"}]}')"
+  print -r -- $model$'\t'$level$'\t'$code >> $tmp/probes
+done < $tmp/levels
+
+jq -n --slurpfile status $tmp/status --slurpfile listing $tmp/listing --rawfile probes $tmp/probes \
+  --slurpfile pi $pi_models --slurpfile settings $pi_settings --slurpfile oc $opencode "$defs"'
+  def accepted($m): [$probes / "\n" | .[] / "\t" | select(.[0] == $m and .[2] == "200") | .[1]];
+  def inputs_: if .capabilities.vision then ["text", "image"] else ["text"] end;
+  def output: [.context.tokens / 4 | floor, 32768] | min;
+  def name_: sub("^[^/]*/"; "");
+  def off($levels): .capabilities.reasoning.control.off_value | if IN($levels[]) then . else null end;
+
+  def pi_entry($m; $levels): off($levels) as $off | ($levels - [$off]) as $efforts | {
+    name: ($m | name_), contextWindow: .context.tokens, maxTokens: output, input: inputs_,
+    reasoning: true,
+    thinkingLevelMap: ({off: $off}
+      + ([("minimal", "low", "medium", "high") | {(.): (if IN($efforts[]) then . else null end)}] | add)
+      + ([("xhigh", "max") | select(IN($efforts[])) | {(.): .}] | add)),   # pi only offers these when named
+    compat: {supportsReasoningEffort: true, thinkingFormat: "openai"}};
+
+  def oc_entry($m; $levels): off($levels) as $off | ($levels - [$off]) as $efforts | {
+    name: ($m | name_), reasoning: true, tool_call: .capabilities.tools.enabled,
+    modalities: {input: inputs_, output: ["text"]},
+    limit: {context: .context.tokens, output: output},
+    variants: (([$efforts[] | {(.): {reasoningEffort: .}}] | add)
+      + ([("low", "medium", "high") | select(IN($efforts[]) | not) | {(.): {disabled: true}}] | add)   # built into opencode
+      + (if $off then {($off): {reasoningEffort: $off}} else {} end))};
+
+  def served: with_entries(select(.key | IN($listed[])));
+  def changes($label; $old; $new): ($old + $new | keys_unsorted[]) as $m
+    | if $old[$m] == null then "\($label): added \($m)"
+      elif $new[$m] == null then "\($label): removed \($m)"
+      elif $old[$m] != $new[$m] then "\($label): changed \($m) (\([$old[$m] + $new[$m] | keys[]
+        | select($old[$m][.] != $new[$m][.])] | join(", ")))"
+      else empty end;
+
+  $pi[0].providers.bifrost.modelOverrides as $pi_old
+  | $oc[0].provider["ustp-bifrost"].models as $oc_old
+  | [$listed[] | select(info(.) | problem == null) | select(accepted(.) != [])] as $synced
+  | (reduce $synced[] as $m ($pi_old; .[$m] = (info($m) | pi_entry($m; accepted($m)))) | served) as $pi_new
+  | (reduce $synced[] as $m ($oc_old; .[$m] = (info($m) | oc_entry($m; accepted($m)))) | served) as $oc_new
+  | {
+    pi_models: ($pi[0] | .providers.bifrost.modelOverrides = $pi_new),
+    pi_settings: ($settings[0] | .enabledModels |= (
+      map(select((startswith("bifrost/") | not) or (ltrimstr("bifrost/") | IN($listed[]))))
+      | . + ([$pi_new | keys_unsorted[] | select($pi_old[.] == null) | "bifrost/\(.)"] - .))),
+    opencode: ($oc[0] | .provider["ustp-bifrost"].models = $oc_new),
+    report: [
+      ($listed[] as $m | info($m) | problem as $p | if $p == "skip" then empty
+        elif $p then "needs attention: \($m) \($p)"
+        else (.capabilities.reasoning.control.levels - accepted($m)) as $dropped
+          | (select($dropped != []) | "rejected through Bifrost: \($m) \($dropped | join(", "))"),
+            (select(accepted($m) == []) | "needs attention: \($m) accepted no reasoning level") end),
+      changes("pi"; $pi_old; $pi_new), changes("opencode"; $oc_old; $oc_new),
+      ($pi_old + $oc_old | keys_unsorted[] | select(IN($listed[]) | not) | name_ as $n
+        | $status[0].retired[]? | select(.name == $n and .replacement) | "retired: \($n), replacement \(.replacement)"),
+      ($status[0].deployments[] | select(.lifecycle.retire_on)
+        | "retirement announced: \(.gateway_id) on \(.lifecycle.retire_on), replacement \(.lifecycle.replacement)"),
+      ($settings[0] | select(.defaultProvider == "bifrost") | .defaultModel | select(IN($listed[]) | not)
+        | "WARNING: pi defaultModel \(.) is not served"),
+      ($oc[0].model // "" | select(startswith("ustp-bifrost/")) | select(name_ | IN($listed[]) | not)
+        | "WARNING: opencode model \(.) is not served")]}' > $tmp/result || die "building the config failed"
+
+# Write only what changed. pi leaves out the final newline, models.json keeps
+# innermost lists and objects on one line.
+for file in pi_models pi_settings opencode; do
+  target=${(P)file}
+  jq -e --slurpfile old $target ".$file == \$old[0]" $tmp/result >/dev/null && continue
+  text=$(jq --indent 2 ".$file" $tmp/result)
+  [[ $file == pi_models ]] && text=$(jq -Rrs 'gsub("(?<o>[\\[{])\\s+(?<i>[^\\[\\]{}]*?)\\s+(?<c>[\\]}])";
+    (if .o == "{" then " " else "" end) as $pad | .o + $pad + (.i | gsub("\n\\s+"; " ")) + $pad + .c)' <<< $text)
+  [[ -n $(tail -c1 $target) ]] || text+=$'\n'
+  print -rn -- $text > $target
+done
+jq -r '.report | if . == [] then "up to date" else .[] end' $tmp/result

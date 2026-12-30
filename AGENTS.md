@@ -11,7 +11,8 @@ package mirroring `$HOME` (`zsh/.config/zsh/.zshrc` → `~/.config/zsh/.zshrc`).
 Config-only: tools are installed separately, see [README.md](README.md).
 
 Packages: `bat`, `btop`, `claude`, `ghostty`, `git`, `nvim`,
-`opencode`, `pi`, `rex`, `starship`, `stow`, `tmux`, `zsh`. `via/` is not a package (see [VIA](#via)).
+`opencode`, `pi`, `rex`, `starship`, `stow`, `tmux`, `zsh`. Not packages: `via/` (see [VIA](#via))
+and `scripts/` (repo tooling, run from the checkout).
 
 ## Commands
 
@@ -145,13 +146,13 @@ npm tool failing with `EACCES`, is repaired with
 | Settings | `settings.json` | `agent/settings.json`, `agent/mcp.json`, `agent/models.json`, `agent/keybindings.json` | `opencode.json` (plugins, provider, mcp), `cli.json` (theme) |
 | Global instructions | `CLAUDE.md` | `agent/AGENTS.md` | `AGENTS.md` (+ rules inlined) |
 | Rules | `rules/` | `rules/` | inlined in `AGENTS.md` |
-| Skills | `skills/` | `agent/skills/` | reads `~/.claude/skills`; tracked: `agent-browser`, `anatomy`, `diagram-design`, `security-audit` |
+| Skills | `skills/` | `agent/skills/` | reads `~/.claude/skills`; tracked: `agent-browser`, `anatomy`, `diagram-design`, `security-audit`, `ustp-bifrost-setup` |
 | Hooks / extensions | Rex `SessionStart` hook and plugins (`enabledPlugins`), both in `settings.json` | `agent/extensions/` (TypeScript) | plugins via `plugins` in `opencode.json` |
 | Agents | — | `agent/agents/` | `agents/` |
 | Themes | `themes/` | `agent/themes/` | `themes/` |
 | Statusline | `claude-powerline.json` ([claude-powerline](https://github.com/Owloops/claude-powerline), TUI style) | — | — |
 
-Kept in sync by hand, no automation:
+Kept in sync by hand, except the generated USTP model settings:
 
 - `claude/.claude/CLAUDE.md` ↔ `pi/.pi/agent/AGENTS.md` ↔ `opencode/.config/opencode/AGENTS.md`:
   same body, only the H1 differs.
@@ -180,31 +181,25 @@ Kept in sync by hand, no automation:
   entry, opencode as a tracked copy in `opencode/.../skills/diagram-design` (from the
   plugin's `skills/diagram-design/`; refresh by replacing the dir from a newer checkout,
   then `just restow opencode`).
+- `ustp-bifrost-setup`: this repo's own skill, identical copies in all three; it runs
+  `scripts/ustp-bifrost-sync`. opencode's TUI doesn't offer skills as slash commands
+  (tested v2.7.0), so `opencode/.../commands/ustp-bifrost-setup.md` points to it.
 - `pi/.pi/agent/agents/*.md` ↔ `opencode/.../agents/*.md`: same body, opencode adds
   `mode: subagent`.
 - `pi/.pi/agent/mcp.json` ↔ `mcp` in `opencode.json`: context7 and github in both
   (different schema). Secrets come from `.zsh_secrets` via `{env:VAR}`; no OAuth needed.
 - Claude Code MCP servers (none at user scope now; context7 and github come from plugins)
   would live in untracked `~/.claude.json`, not tracked here.
-- USTP model settings live in two places, keep them in sync: `pi/.pi/agent/models.json`
-  (`modelOverrides` for the `bifrost` provider) and the models of the opencode
-  `ustp-bifrost` provider. Bifrost reports no limits, vision or reasoning, so without them pi falls back
-  to 128k/8k, text-only, no thinking. Source of truth is the live status page
-  (`https://info.ai.ustp.host/api/status`, VPN): per model `context.tokens`, `capabilities`
-  (vision, `reasoning.control` = accepted `reasoning_effort` levels, whether `"none"` turns
-  thinking off, `rejected` levels). The context window is the served `max_model_len` (an
-  oversized `max_tokens` makes vLLM print it: GLM 5.3 Flash, NemoChonk and Qwen4 1048576,
-  Mistral Large 4 and Qwen3.8 Flash Next 262144; the model cards differ). Output is a quarter of the
-  window, at most 32768 (the page's own rule; a request fails when prompt + `max_tokens`
-  exceeds the window). pi needs `reasoning`, `thinkingLevelMap` (`null` hides a level) and
-  `compat.supportsReasoningEffort` per model; opencode needs `variants` limited to the
-  accepted levels (`disabled: true` drops a built-in one). The levels change between
-  server updates and include `xhigh` and `max` on some models; pi only offers those when
-  the map names them, opencode as custom variants. The page measures levels on the model
-  server; Bifrost rewrites `reasoning_effort: "max"` to `"xhigh"` on the way, so a model that
-  only knows `max` (NemoChonk) is limited to its other levels through Bifrost. A model the
-  status page lists `offline` that Bifrost no longer lists or refuses ("not allowed for
-  virtual key") is gone: remove it from both files and from pi's `enabledModels`.
+- USTP model settings (`modelOverrides` for the `bifrost` provider in pi's `models.json`,
+  `enabledModels` in pi's `settings.json`, the models of the opencode `ustp-bifrost` provider)
+  are generated, don't edit them by hand: `scripts/ustp-bifrost-sync`, run by the
+  `ustp-bifrost-setup` skill, rebuilds them from the live status page
+  (`https://info.ai.ustp.host/api/status`, VPN) and Bifrost. Why: Bifrost reports no limits,
+  vision or reasoning, so without entries pi falls back to 128k/8k, text-only, no thinking.
+  Context is the served `max_model_len` (model cards differ); output is a quarter of it, at most
+  32768 (the page's own rule; a request fails when prompt + `max_tokens` exceeds the window).
+  The page measures reasoning levels on the model server, but Bifrost rewrites
+  `reasoning_effort: "max"` to `"xhigh"`, so the script tests every level through Bifrost.
 
 Only skills are portable between the three; commands, plugins and hooks use different
 formats/runtimes.
@@ -215,7 +210,7 @@ formats/runtimes.
   id `bifrost`; `pi-bifrost-provider` hardcodes it) (`BIFROST_URL`, `BIFROST_API_KEY`,
   `BIFROST_VIRTUAL_KEY` from `.zsh_secrets`, key sent as `Authorization` plus
   `x-bf-vk`). The model list is static: opencode does not auto-discover from `/models`
-  like `pi-bifrost-provider`, so add new Bifrost models to `opencode.json` by hand.
+  like `pi-bifrost-provider`, so new Bifrost models reach it through the sync script.
 
 ### pi specifics
 

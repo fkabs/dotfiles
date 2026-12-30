@@ -25,6 +25,9 @@ reference for humans too).
 
 `via/` is not a package: keyboard layouts for the VIA app, imported by hand.
 
+`scripts/` is not one either. To sync the pi and opencode models with the USTP servers (VPN),
+run `/ustp-bifrost-setup` in Claude Code or opencode, `/skill:ustp-bifrost-setup` in pi.
+
 ## Install
 
 This repo is config-only: it symlinks config into `$HOME`, it does not install the
@@ -114,6 +117,7 @@ Only used on demand, or genuinely macOS-only regardless of what's installed:
 - [`btop`](https://github.com/aristocratos/btop): **1.4.7+** config format (GPU keys)
 - [Ghostscript](https://www.ghostscript.com/) (`gs`): used by the `cpdf` zsh function
 - `docker`: completions, the `dockervol` function and two aliases
+- [`jq`](https://jqlang.org/) and `curl`: `scripts/ustp-bifrost-sync`
 - `dig`: the `myip` alias (public IP address)
 - `wl-clipboard` or `xclip` (Linux): `pbcopy`/`pbpaste`
 - `mas`: Mac App Store CLI, only used by `brewup` (macOS only, no Linux equivalent)
