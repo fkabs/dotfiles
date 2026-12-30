@@ -17,7 +17,7 @@ and `scripts/` (repo tooling, run from the checkout).
 ## Commands
 
 ```zsh
-just install              # stow all packages
+just install              # stow all packages except tmux
 just install nvim tmux    # stow only these
 just uninstall [pkgs]     # remove symlinks
 just restow [pkgs]        # re-link (after adding/removing files in a package)
@@ -130,7 +130,9 @@ npm tool failing with `EACCES`, is repaired with
   `commit.gpgsign`, sign with `-S`. Rerere, aliases, four difftools (`bc` default,
   `vscode`, `difft`, `exiftool`).
 - **tmux**: prefix `C-Space`, TPM at `~/.tmux/plugins/tpm/tpm`, plugins cached in
-  `$XDG_CACHE_HOME/tmux/plugins`.
+  `$XDG_CACHE_HOME/tmux/plugins`. Only for servers, so not in the `justfile` default. Its
+  bindings mirror `rex`'s `keymaps.lua`; keep the two in step, except `Alt+e` (VS Code),
+  which is Rex only: servers have no `code`.
 - **rex**: `init.lua` loads `actions.lua` (custom actions) and `keymaps.lua` (keybindings).
   After an edit: `rex config check`, then `rex config reload`. `themes/rose-pine-moon` (from
   [rose-pine/rex](https://github.com/rose-pine/rex)) is only the import source: the app keeps

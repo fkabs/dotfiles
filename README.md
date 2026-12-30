@@ -20,7 +20,7 @@ reference for humans too).
 | `rex` | `~/.config/rex` | [Rex](https://www.superlogical.com/rex) keybindings, prefix `C-Space` as in tmux, theme file |
 | `starship` | `~/.config/starship` | prompt |
 | `stow` | `~/.stow-global-ignore` | stow's ignore list: its defaults plus `.DS_Store` |
-| `tmux` | `~/.config/tmux` | prefix `C-Space`, TPM plugins |
+| `tmux` | `~/.config/tmux` | prefix `C-Space`, TPM plugins; for servers, only installed by name (`just install tmux`) |
 | `zsh` | `~/.zshenv`, `~/.config/zsh` | shell config, functions, completions, plugin list |
 
 `via/` is not a package: keyboard layouts for the VIA app, imported by hand.
@@ -47,7 +47,7 @@ tool is installed before using it; a missing one just errors loudly at shell sta
 
 Then, per package:
 
-- **tmux**: `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm`, start
+- **tmux** (servers): `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm`, start
   tmux, prefix + `I` installs the plugins.
 - **nvim**: the first start installs plugins and Mason tools. `uv tool install ruff debugpy`
   (not from Mason; the debugger looks for `~/.local/share/uv/tools/debugpy`).
@@ -88,7 +88,6 @@ Assumed installed and on `PATH`. Nothing is guarded against these being missing:
 - [`ripgrep`](https://github.com/BurntSushi/ripgrep): Telescope's text search in nvim
 - Node.js (`npm`, `npx`): Mason installs most language servers with npm; Claude Code's
   statusline runs through `npx`
-- [`tmux`](https://github.com/tmux/tmux)
 - [`gh`](https://cli.github.com/): git credential helper
 - [`antidote`](https://github.com/mattmc3/antidote): zsh plugin manager; self-clones
   to `~/.antidote` on first shell start, no manual install needed
@@ -118,7 +117,8 @@ Only used on demand, or genuinely macOS-only regardless of what's installed:
 - [Ghostscript](https://www.ghostscript.com/) (`gs`): used by the `cpdf` zsh function
 - `docker`: completions, the `dockervol` function and two aliases
 - [`jq`](https://jqlang.org/) and `curl`: `scripts/ustp-bifrost-sync`
-- [`lazygit`](https://github.com/jesseduffield/lazygit): the Lazygit popup in Rex (prefix `Alt+g`)
+- [`lazygit`](https://github.com/jesseduffield/lazygit): the Lazygit popup in Rex and tmux (prefix `Alt+g`)
+- [`tmux`](https://github.com/tmux/tmux): on servers
 - `dig`: the `myip` alias (public IP address)
 - `wl-clipboard` or `xclip` (Linux): `pbcopy`/`pbpaste`
 - `mas`: Mac App Store CLI, only used by `brewup` (macOS only, no Linux equivalent)

@@ -1,4 +1,5 @@
-packages := "bat btop claude ghostty git nvim opencode pi rex starship stow tmux zsh"
+# tmux is only for servers, so not in the default: just install tmux
+packages := "bat btop claude ghostty git nvim opencode pi rex starship stow zsh"
 
 default:
     @just --list
