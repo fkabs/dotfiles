@@ -51,5 +51,6 @@ local function popup(name, title, command)
     end,
   }
 end
+popup("open_terminal", "Open Terminal Popup") -- no command: your shell
 popup("open_lazygit", "Open in Lazygit", { "lazygit" })
 popup("open_neovim", "Open in Neovim", { "nvim", "." })
