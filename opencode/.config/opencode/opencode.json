@@ -111,41 +111,6 @@
             }
           }
         },
-        "vllm/Qwen3.8-27B-FP8": {
-          "name": "Qwen3.8-27B-FP8",
-          "reasoning": true,
-          "tool_call": true,
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 262144,
-            "output": 32768
-          },
-          "variants": {
-            "low": {
-              "reasoningEffort": "low"
-            },
-            "medium": {
-              "reasoningEffort": "medium"
-            },
-            "xhigh": {
-              "reasoningEffort": "xhigh"
-            },
-            "high": {
-              "disabled": true
-            },
-            "none": {
-              "reasoningEffort": "none"
-            }
-          }
-        },
         "vllm/Qwen4-35B-A3B-FP8": {
           "name": "Qwen4-35B-A3B-FP8",
           "reasoning": true,

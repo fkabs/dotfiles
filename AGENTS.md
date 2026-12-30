@@ -194,7 +194,7 @@ Kept in sync by hand, no automation:
   (vision, `reasoning.control` = accepted `reasoning_effort` levels, whether `"none"` turns
   thinking off, `rejected` levels). The context window is the served `max_model_len` (an
   oversized `max_tokens` makes vLLM print it: GLM 5.3 Flash, NemoChonk and Qwen4 1048576,
-  Mistral Large 4 and the Qwen3.8s 262144; the model cards differ). Output is a quarter of the
+  Mistral Large 4 and Qwen3.8 Flash Next 262144; the model cards differ). Output is a quarter of the
   window, at most 32768 (the page's own rule; a request fails when prompt + `max_tokens`
   exceeds the window). pi needs `reasoning`, `thinkingLevelMap` (`null` hides a level) and
   `compat.supportsReasoningEffort` per model; opencode needs `variants` limited to the

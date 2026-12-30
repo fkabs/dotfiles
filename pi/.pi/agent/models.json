@@ -38,15 +38,6 @@
           "thinkingLevelMap": { "off": "none", "minimal": null, "low": "low", "medium": "medium", "high": null, "xhigh": "xhigh" },
           "compat": { "supportsReasoningEffort": true, "thinkingFormat": "openai" }
         },
-        "vllm/Qwen3.8-27B-FP8": {
-          "name": "Qwen3.8-27B-FP8",
-          "contextWindow": 262144,
-          "maxTokens": 32768,
-          "input": ["text", "image"],
-          "reasoning": true,
-          "thinkingLevelMap": { "off": "none", "minimal": null, "low": "low", "medium": "medium", "high": null, "xhigh": "xhigh" },
-          "compat": { "supportsReasoningEffort": true, "thinkingFormat": "openai" }
-        },
         "vllm/Qwen4-35B-A3B-FP8": {
           "name": "Qwen4-35B-A3B-FP8",
           "contextWindow": 1048576,
