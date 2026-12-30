@@ -126,3 +126,19 @@ zsdoc/data
 
 # local secrets (real tokens, never committed)
 zsh/.config/zsh/.zsh_secrets
+
+
+### Agents ###
+# Runtime state (logins, sessions) when stow linked the whole dir: allow only tracked names
+/pi/.pi/agent/*
+!/pi/.pi/agent/AGENTS.md
+!/pi/.pi/agent/keybindings.json
+!/pi/.pi/agent/mcp.json
+!/pi/.pi/agent/models.json
+!/pi/.pi/agent/settings.json
+!/pi/.pi/agent/agents/
+!/pi/.pi/agent/extensions/
+!/pi/.pi/agent/skills/
+!/pi/.pi/agent/themes/
+/opencode/.config/opencode/service.json
+/opencode/.config/opencode/opencode.json.bak

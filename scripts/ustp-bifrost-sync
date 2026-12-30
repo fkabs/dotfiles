@@ -2,10 +2,14 @@
 # Sync the USTP Bifrost models in the pi and opencode configs with the live servers.
 # Needs the VPN and .zsh_secrets. Model entries are regenerated from scratch, so hand
 # edits inside them are overwritten.
+#
+# Why: Bifrost reports no limits, vision or reasoning, so without entries pi falls back to
+# 128k/8k, text-only, no thinking. Context is the served max_model_len (model cards differ),
+# output a quarter of it, at most 32768 (the status page's own rule; a request fails when
+# prompt + max_tokens exceeds the window).
 emulate zsh
 setopt pipe_fail
 
-status_url=https://info.ai.ustp.host/api/status
 root=${0:A:h:h}
 pi_models=$root/pi/.pi/agent/models.json
 pi_settings=$root/pi/.pi/agent/settings.json
@@ -13,8 +17,8 @@ opencode=$root/opencode/.config/opencode/opencode.json
 
 die() { print -ru2 -- "error: $1 (nothing written)"; exit 1 }
 
-[[ -v BIFROST_URL ]] || source $root/zsh/.config/zsh/.zsh_secrets
-for name in BIFROST_URL BIFROST_API_KEY BIFROST_VIRTUAL_KEY; do
+[[ -v BIFROST_URL && -v USTP_STATUS_URL ]] || source $root/zsh/.config/zsh/.zsh_secrets
+for name in BIFROST_URL BIFROST_API_KEY BIFROST_VIRTUAL_KEY USTP_STATUS_URL; do
   [[ -n ${(P)name} ]] || die "$name is not set"
 done
 base=${${BIFROST_URL%/}%/v1}/v1
@@ -34,7 +38,7 @@ bifrost() {
     print -r -- "x-bf-vk: $BIFROST_VIRTUAL_KEY")
 }
 
-fetch "status page" $tmp/status $status_url
+fetch "status page" $tmp/status $USTP_STATUS_URL
 bifrost "Bifrost model list" $tmp/listing $base/models
 jq -e '.deployments | length > 0' $tmp/status &>/dev/null &&
   jq -e '.data | length > 0' $tmp/listing &>/dev/null ||

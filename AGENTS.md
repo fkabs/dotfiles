@@ -10,6 +10,9 @@ with [GNU Stow](https://www.gnu.org/software/stow/). Each top-level dir is a sto
 package mirroring `$HOME` (`zsh/.config/zsh/.zshrc` → `~/.config/zsh/.zshrc`).
 Config-only: tools are installed separately, see [README.md](README.md).
 
+**The repo is public.** No secrets, internal hostnames or URLs, or machine names in tracked
+files or commit messages. Such values go in `.zsh_secrets`.
+
 Packages: `bat`, `btop`, `claude`, `ghostty`, `git`, `nvim`,
 `opencode`, `pi`, `rex`, `starship`, `stow`, `tmux`, `zsh`. Not packages: `via/` (see [VIA](#via))
 and `scripts/` (repo tooling, run from the checkout).
@@ -47,11 +50,13 @@ Commit scope is usually the package name (`feat(nvim):`), comma-separated for se
   Claude Code) must be moved into the repo and restowed.
 - **A missing target dir is folded whole.** On a machine without `~/.pi`, `just install`
   links `~/.pi` itself into the repo, and pi then writes `auth.json`, sessions and caches
-  into `pi/.pi/agent/` (untracked, not ignored). Same for `~/.config` when every installed
+  into `pi/.pi/agent/` (gitignored by an allowlist: a new top-level name there needs its own
+  `!` line in `.gitignore`, or git never shows it). Same for `~/.config` when every installed
   package reaches it through one package (`just install zsh git` on a fresh server). So:
   `mkdir -p ~/.config ~/.pi/agent` before the first install (README, step 2). `~/.pi/rules`
   and, below `~/.pi/agent`, `skills`, `agents`, `themes` and `extensions` are still dir
-  links: what pi writes there lands in the repo.
+  links (`extensions` only if pi had not created it before the install): what pi writes there
+  lands in the repo.
 - Stow ignores `.gitignore`: any untracked file physically inside a package dir gets
   linked too. Keep app state out of package dirs.
 - The ignore list is tracked: `stow/.stow-global-ignore` → `~/.stow-global-ignore`, stow's
@@ -73,15 +78,12 @@ PATH". Guard only what has no Linux equivalent at all, and optional tools (`.zsh
 
 - `zsh/.zshenv`: `[[ $(uname) == Darwin/Linux ]]` for `$BROWSER`, TeX Live. `.zshenv`
   stays exports-only.
-- `zsh/.config/zsh/.zsh_config`: the ssh-agent block keeps an existing `$SSH_AUTH_SOCK`
-  (macOS launchd, `ssh -A`), else uses the systemd socket
-  (`${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket`) if it exists, else starts an
-  agent at `~/.ssh/agent.sock`. State-based, so no OS gate. It can't live in `.zshenv`
-  (it starts a process).
+- `zsh/.config/zsh/.zsh_config`: the ssh-agent block checks state (existing socket, systemd
+  socket, else own agent), so no OS gate. It can't live in `.zshenv` (it starts a process).
 - `zsh/.config/zsh/.zprofile`: loads Homebrew by probing all three prefixes (macOS
   arm64/Intel, Linuxbrew). It's an `eval`, so login shells only.
 - `functions/{brewup,brewzap,backup}`: `(( $+commands[mas] ))`,
-  `(( $+commands[defaults] ))` guard macOS-only APIs; `antidote`/`brew`/`nvim`/`claude`/`hc`/
+  `(( $+commands[defaults] ))` guard macOS-only APIs; `antidote`/`brew`/`nvim`/`claude`/
   `opencode`/`pi` calls are unconditional.
 - `.zsh_aliases`: `localip` keys off `ipconfig`; `pbcopy`/`pbpaste` shim to
   `wl-copy`/`xclip` on Linux.
@@ -149,7 +151,7 @@ npm tool failing with `EACCES`, is repaired with
 | Global instructions | `CLAUDE.md` | `agent/AGENTS.md` | `AGENTS.md` (+ rules inlined) |
 | Rules | `rules/` | `rules/` | inlined in `AGENTS.md` |
 | Skills | `skills/` | `agent/skills/` | reads `~/.claude/skills`; tracked: `agent-browser`, `anatomy`, `diagram-design`, `security-audit`, `ustp-bifrost-setup` |
-| Hooks / extensions | Rex `SessionStart` hook and plugins (`enabledPlugins`), both in `settings.json` | `agent/extensions/` (TypeScript) | plugins via `plugins` in `opencode.json` |
+| Hooks / extensions | Rex `SessionStart` hook and plugins (`enabledPlugins`), both in `settings.json` | `agent/extensions/` (only the footer's `theme.json`), `packages` in `settings.json` | plugins via `plugins` in `opencode.json` |
 | Agents | — | `agent/agents/` | `agents/` |
 | Themes | `themes/` | `agent/themes/` | `themes/` |
 | Statusline | `claude-powerline.json` ([claude-powerline](https://github.com/Owloops/claude-powerline), TUI style) | — | — |
@@ -163,56 +165,41 @@ Kept in sync by hand, except the generated USTP model settings:
 - Rules in opencode are **appended to its `AGENTS.md`** (each under a
   `<!-- rule: <name> -->` comment, verbatim). The `instructions` key in `opencode.json`
   did not load them (tested v2.0.24, glob and explicit paths, `~` and `{env:HOME}`).
-- `security-audit` from
-  [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill),
-  its `skills/security-audit/`; refresh by replacing all copies: byte-identical copies in
-  claude and pi, plus an identical copy in opencode (like `diagram-design`).
+- `security-audit` ([cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill),
+  its `skills/security-audit/`): identical copies in all three, refresh by replacing them.
 - `rex` skill: not tracked, Rex owns it. `rex skill setup --session-naming=false` (once per
   machine) writes it to `~/.claude/skills/rex` and, for pi and opencode, `~/.agents/skills/rex`;
   a later run without the flag keeps the choice. It also writes the `SessionStart` hook into
   the tracked `settings.json`. Session naming is off because sessions are named after projects.
 - `agent-browser` ([vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser)):
-  identical copies in all three of the stub the CLI ships (`$(agent-browser skills path agent-browser)/SKILL.md`).
-  It only points the agent at `agent-browser skills get core`, which serves the installed
-  version's guide, so it doesn't go stale; refresh by copying it again if upstream changes it.
+  identical copies in all three of the stub the CLI ships
+  (`$(agent-browser skills path agent-browser)/SKILL.md`), which loads the real guide from the CLI.
 - `anatomy` ([wheresryan22/anatomy](https://github.com/wheresryan22/anatomy), repo root
-  is the skill): identical copies in all three. Trimmed to 2 MB: no `.github`, `tests`,
-  `evals`, community docs, README, nor the built `examples/*.html`/`*.pdf` (25 MB,
-  regenerated by each example's `build.mjs`). Refresh by re-cloning and re-applying that trim.
-- `diagram-design`: Claude Code gets it as a plugin (`settings.json`), pi as a `packages`
-  entry, opencode as a tracked copy in `opencode/.../skills/diagram-design` (from the
-  plugin's `skills/diagram-design/`; refresh by replacing the dir from a newer checkout,
-  then `just restow opencode`).
+  is the skill): identical copies in all three, trimmed from 25+ to 2 MB. Refresh by re-cloning
+  without `.github`, `tests`, `evals`, community docs, README and the built
+  `examples/*.html`/`*.pdf`.
+- `diagram-design`: a plugin in Claude Code, a `packages` entry in pi, a tracked copy of the
+  plugin's `skills/diagram-design/` in opencode (refresh by replacing it, then
+  `just restow opencode`).
 - `ustp-bifrost-setup`: this repo's own skill, identical copies in all three; it runs
   `scripts/ustp-bifrost-sync`. opencode's TUI doesn't offer skills as slash commands
   (tested v2.7.0), so `opencode/.../commands/ustp-bifrost-setup.md` points to it.
 - `pi/.pi/agent/agents/*.md` ↔ `opencode/.../agents/*.md`: same body, opencode adds
   `mode: subagent`.
 - `pi/.pi/agent/mcp.json` ↔ `mcp` in `opencode.json`: context7 and github in both
-  (different schema). Secrets come from `.zsh_secrets` via `{env:VAR}`; no OAuth needed.
+  (different schema). Secrets come from `.zsh_secrets`, as `${VAR}` in pi and
+  `{env:VAR}` in opencode; no OAuth needed.
 - Claude Code MCP servers (none at user scope now; context7 and github come from plugins)
   would live in untracked `~/.claude.json`, not tracked here.
 - USTP model settings (`modelOverrides` for the `bifrost` provider in pi's `models.json`,
   `enabledModels` in pi's `settings.json`, the models of the opencode `ustp-bifrost` provider)
-  are generated, don't edit them by hand: `scripts/ustp-bifrost-sync`, run by the
-  `ustp-bifrost-setup` skill, rebuilds them from the live status page
-  (`https://info.ai.ustp.host/api/status`, VPN) and Bifrost. Why: Bifrost reports no limits,
-  vision or reasoning, so without entries pi falls back to 128k/8k, text-only, no thinking.
-  Context is the served `max_model_len` (model cards differ); output is a quarter of it, at most
-  32768 (the page's own rule; a request fails when prompt + `max_tokens` exceeds the window).
-  The page measures reasoning levels on the model server, but Bifrost rewrites
-  `reasoning_effort: "max"` to `"xhigh"`, so the script tests every level through Bifrost.
+  are generated, don't edit them by hand: run the `ustp-bifrost-setup` skill
+  (`scripts/ustp-bifrost-sync`, needs the VPN; the why is in its header). The provider is
+  called `bifrost` in pi because `pi-bifrost-provider` hardcodes that id. New models reach
+  opencode only through the script, it does not discover them.
 
 Only skills are portable between the three; commands, plugins and hooks use different
 formats/runtimes.
-
-### USTP providers
-
-- `ustp-bifrost` provider = the Bifrost backend pi uses (there it keeps the plugin's fixed
-  id `bifrost`; `pi-bifrost-provider` hardcodes it) (`BIFROST_URL`, `BIFROST_API_KEY`,
-  `BIFROST_VIRTUAL_KEY` from `.zsh_secrets`, key sent as `Authorization` plus
-  `x-bf-vk`). The model list is static: opencode does not auto-discover from `/models`
-  like `pi-bifrost-provider`, so new Bifrost models reach it through the sync script.
 
 ### pi specifics
 
@@ -223,17 +210,13 @@ formats/runtimes.
   is outside the rules dir ("symlink escape"). `~/.pi/rules` is one dir link, so pi's
   rules load; as per-file links they would not. It also scans `~/.claude/rules`, where the
   files are per-file links: those are the skips the `pi` wrapper in `.zsh_aliases` hides.
-- `pi-powerline-footer` draws pi's footer (model/path/git + context, below the editor, no cost
-  segments — the USTP models report no pricing). Config lives in the `powerline` block in
-  `pi/.pi/agent/settings.json`; segment colors are pinned in
-  `pi/.pi/agent/extensions/powerline-footer/theme.json` (agent-dir theme override). The npm
-  package is in `packages` (auto-installed at startup); the theme-dir symlink needs nothing on
-  a new machine (`just install pi` fold-links the tracked dir).
+- `pi-powerline-footer` draws pi's footer: config in the `powerline` block of
+  `agent/settings.json`, segment colors in `agent/extensions/powerline-footer/theme.json`.
 
 ### opencode specifics
 
 - superpowers installs from `plugins` in `opencode.json`.
-- Never track `service.json` (password) or `opencode.json.bak`.
+- Never track `service.json` (password) or `opencode.json.bak` (both gitignored).
 - opencode runs a background service that caches config and its own env: after edits run
   `opencode service restart` (from a shell with `.zsh_secrets` loaded).
 

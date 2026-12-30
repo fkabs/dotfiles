@@ -49,15 +49,23 @@ Then, per package:
 
 - **tmux** (servers): `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm`, start
   tmux, prefix + `I` installs the plugins.
-- **nvim**: the first start installs plugins and Mason tools. `uv tool install ruff debugpy`
-  (not from Mason; the debugger looks for `~/.local/share/uv/tools/debugpy`).
-- **git**: the signing key `~/.ssh/keys/id_ed25519.pub` and `~/.ssh/allowed_signers` are
+- **nvim**: the first start installs plugins and Mason tools. `uv tool install ruff`
+  and `uv tool install debugpy` (not from Mason; the debugger looks for `~/.local/share/uv/tools/debugpy`).
+- **git**: `.gitconfig` holds my name, email and signing key path, change them if you
+  reuse it. The signing key `~/.ssh/keys/id_ed25519.pub` and `~/.ssh/allowed_signers` are
   not in the repo.
 - **rex**: in the app, Settings > Themes > Import Theme, pick
   `~/.config/rex/themes/rose-pine-moon` (once per machine). After `just install`, run
   `rex skill setup --session-naming=false`: it writes the `rex` skill for Claude Code, pi and
   opencode (the Claude Code hook is already in the `claude` package).
 - **opencode**: `opencode service restart` from a shell that has `.zsh_secrets` loaded.
+
+## Update
+
+- `brewup` updates Homebrew, zsh and Neovim plugins and the agent CLIs. Commit
+  `nvim/.config/nvim/lazy-lock.json` afterwards.
+- `just restow [pkgs]` after pulling added or removed files, `just uninstall [pkgs]` removes
+  the links.
 
 ## Tools
 
@@ -109,7 +117,7 @@ Only needed for their own package, but `brewup` updates the three agent CLIs wit
 Only used on demand, or genuinely macOS-only regardless of what's installed:
 
 - Difftools for `git difftool -t <name>`: Beyond Compare (`bc`, the default, also the
-  mergetool), VS Code (`vscode`, needs `code` on `PATH`),
+  mergetool), VS Code (`vscode`, needs `code` on `PATH`, also for `Alt+e` in Rex),
   [`difftastic`](https://github.com/Wilfred/difftastic) (`difft`), `exiftool`
 - [`agent-browser`](https://github.com/vercel-labs/agent-browser): browser automation for
   the coding agents (the `agent-browser` skill in all three)
@@ -117,10 +125,13 @@ Only used on demand, or genuinely macOS-only regardless of what's installed:
 - [Ghostscript](https://www.ghostscript.com/) (`gs`): used by the `cpdf` zsh function
 - `docker`: completions, the `dockervol` function and two aliases
 - [`jq`](https://jqlang.org/) and `curl`: `scripts/ustp-bifrost-sync`
-- [`lazygit`](https://github.com/jesseduffield/lazygit): the Lazygit popup in Rex and tmux (prefix `Alt+g`)
+- [`lazygit`](https://github.com/jesseduffield/lazygit): the Lazygit popup in Rex and tmux
+  (prefix `Alt+g`; prefix `Alt+v` opens Neovim, prefix `t` a shell; prefix `Alt+e` opens
+  VS Code, in Rex only)
 - [`tmux`](https://github.com/tmux/tmux): on servers
 - `dig`: the `myip` alias (public IP address)
 - `wl-clipboard` or `xclip` (Linux): `pbcopy`/`pbpaste`
+- `mole`: shell completion only
 - `mas`: Mac App Store CLI, only used by `brewup` (macOS only, no Linux equivalent)
 - `vim`: `$EDITOR`, `$VISUAL` and `$SUDO_EDITOR`; needs a real `vim` on `PATH` since the
   `vim`/`nvim` alias only applies in an interactive shell (not under sudo, not when git
