@@ -131,8 +131,8 @@ npm tool failing with `EACCES`, is repaired with
   `vscode`, `difft`, `exiftool`).
 - **tmux**: prefix `C-Space`, TPM at `~/.tmux/plugins/tpm/tpm`, plugins cached in
   `$XDG_CACHE_HOME/tmux/plugins`.
-- **rex**: keybindings in `init.lua`, mirroring the tmux ones; keep the two in step. After
-  an edit: `rex config check`, then `rex config reload`. `themes/rose-pine-moon` (from
+- **rex**: `init.lua` loads `actions.lua` (custom actions) and `keymaps.lua` (keybindings).
+  After an edit: `rex config check`, then `rex config reload`. `themes/rose-pine-moon` (from
   [rose-pine/rex](https://github.com/rose-pine/rex)) is only the import source: the app keeps
   its own copy, so re-import after changing it.
 - **btop**: config format 1.4.7+ (GPU keys).

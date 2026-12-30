@@ -118,6 +118,7 @@ Only used on demand, or genuinely macOS-only regardless of what's installed:
 - [Ghostscript](https://www.ghostscript.com/) (`gs`): used by the `cpdf` zsh function
 - `docker`: completions, the `dockervol` function and two aliases
 - [`jq`](https://jqlang.org/) and `curl`: `scripts/ustp-bifrost-sync`
+- [`lazygit`](https://github.com/jesseduffield/lazygit): the Lazygit popup in Rex (prefix `Alt+g`)
 - `dig`: the `myip` alias (public IP address)
 - `wl-clipboard` or `xclip` (Linux): `pbcopy`/`pbpaste`
 - `mas`: Mac App Store CLI, only used by `brewup` (macOS only, no Linux equivalent)
