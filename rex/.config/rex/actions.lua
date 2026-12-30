@@ -33,6 +33,20 @@ rex.action{
   end,
 }
 
+-- Finder can't browse a remote host, so local sessions only
+rex.action{
+  name  = "open_finder",
+  title = "Open in Finder",
+  run   = function(ctx)
+    if ctx.server then error("Finder can't open a folder on a remote host", 0) end
+    -- "open" alone leaves the window behind Rex, so activate Finder afterwards
+    local script = 'open -a Finder "$1" && osascript -e \'tell application "Finder" to activate\''
+    local r, err = rex.exec({ "sh", "-c", script, "sh", pane_cwd(ctx) }, { timeout = 20 })
+    if r == nil then error(err, 0) end
+    if not r.ok then error(r.stderr, 0) end
+  end,
+}
+
 -- Popups run on the session's host and close when the program exits
 local function popup(name, title, command)
   rex.action{

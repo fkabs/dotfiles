@@ -133,8 +133,8 @@ npm tool failing with `EACCES`, is repaired with
   `vscode`, `difft`, `exiftool`).
 - **tmux**: prefix `C-Space`, TPM at `~/.tmux/plugins/tpm/tpm`, plugins cached in
   `$XDG_CACHE_HOME/tmux/plugins`. Only for servers, so not in the `justfile` default. Its
-  bindings mirror `rex`'s `keymaps.lua`; keep the two in step, except `Alt+e` (VS Code),
-  which is Rex only: servers have no `code`.
+  bindings mirror `rex`'s `keymaps.lua`; keep the two in step, except `Alt+e` (VS Code)
+  and `Alt+o` (Finder), which are Rex only: servers have neither.
 - **rex**: `init.lua` loads `actions.lua` (custom actions) and `keymaps.lua` (keybindings).
   After an edit: `rex config check`, then `rex config reload`. `themes/rose-pine-moon` (from
   [rose-pine/rex](https://github.com/rose-pine/rex)) is only the import source: the app keeps
